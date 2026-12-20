@@ -1,0 +1,6 @@
+{
+  "name": "Vértice Tenis",
+  "description": "Tienda de tenis con catálogo en tiempo real, carrito con validación de stock y precios, pedidos por WhatsApp, panel de administración protegido e integración con Supabase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

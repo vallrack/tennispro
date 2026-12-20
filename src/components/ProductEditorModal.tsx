@@ -1,0 +1,545 @@
+import { ChangeEvent, FormEvent, useRef, useState } from 'react';
+import { AlertCircle, Star, Trash2, Upload, X } from 'lucide-react';
+import {
+  CATEGORIES,
+  STANDARD_SIZES,
+  type Product,
+  type ProductCategory,
+  type ProductImage,
+  type ProductSize,
+} from '../types/store';
+import { SafeImage } from './SafeImage';
+
+interface ProductEditorModalProps {
+  product: Product | null; // null => creating new product
+  token: string;
+  onClose: () => void;
+  onSaved: (product: Product, isNew: boolean) => void;
+}
+
+function buildInitialSizes(existing?: ProductSize[]): ProductSize[] {
+  const bySize = new Map((existing || []).map((s) => [s.size, s]));
+  return STANDARD_SIZES.map((size) => {
+    const found = bySize.get(size);
+    return found ? { ...found } : { size, stock: 0, active: false };
+  });
+}
+
+export function ProductEditorModal({
+  product,
+  token,
+  onClose,
+  onSaved,
+}: ProductEditorModalProps) {
+  const isEditing = Boolean(product);
+  const [name, setName] = useState(product?.name || '');
+  const [brand, setBrand] = useState(product?.brand || '');
+  const [category, setCategory] = useState<ProductCategory>(product?.category || 'Running');
+  const [description, setDescription] = useState(product?.description || '');
+  const [price, setPrice] = useState(product ? String(product.price) : '');
+  const [compareAtPrice, setCompareAtPrice] = useState(
+    product?.compareAtPrice ? String(product.compareAtPrice) : ''
+  );
+  const [active, setActive] = useState(product ? product.active : true);
+  const [images, setImages] = useState<ProductImage[]>(product?.images || []);
+  const [sizes, setSizes] = useState<ProductSize[]>(() => buildInitialSizes(product?.sizes));
+  const [imageUrlInput, setImageUrlInput] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [replaceIndex, setReplaceIndex] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const replaceInputRef = useRef<HTMLInputElement | null>(null);
+
+  const readFileAsDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('No se pudo leer el archivo.'));
+      reader.readAsDataURL(file);
+    });
+
+  const uploadSingleFile = async (file: File): Promise<string> => {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      throw new Error('Solo se permiten imágenes JPG, PNG o WEBP.');
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      throw new Error('Cada imagen debe pesar máximo 4 MB.');
+    }
+    const dataUrl = await readFileAsDataUrl(file);
+    const res = await fetch('/api/admin/upload', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ dataUrl }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.url) {
+      throw new Error(data.error || 'Error subiendo la imagen.');
+    }
+    return data.url as string;
+  };
+
+  const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    setError('');
+    setUploading(true);
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of Array.from(files)) {
+        const url = await uploadSingleFile(file);
+        uploadedUrls.push(url);
+      }
+      setImages((prev) => {
+        const hasPrimary = prev.some((i) => i.isPrimary);
+        const added: ProductImage[] = uploadedUrls.map((url, idx) => ({
+          url,
+          isPrimary: !hasPrimary && idx === 0,
+        }));
+        return [...prev, ...added];
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo subir la imagen.');
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleReplaceFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || replaceIndex === null) return;
+    setError('');
+    setUploading(true);
+    try {
+      const url = await uploadSingleFile(file);
+      setImages((prev) =>
+        prev.map((img, idx) => (idx === replaceIndex ? { ...img, url } : img))
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo reemplazar la imagen.');
+    } finally {
+      setUploading(false);
+      setReplaceIndex(null);
+      if (replaceInputRef.current) replaceInputRef.current.value = '';
+    }
+  };
+
+  const handleAddImageUrl = () => {
+    const trimmed = imageUrlInput.trim();
+    if (!trimmed) return;
+    if (!trimmed.startsWith('https://') && !trimmed.startsWith('http://') && !trimmed.startsWith('/')) {
+      setError('Ingresa una URL válida que empiece por https://');
+      return;
+    }
+    setError('');
+    setImages((prev) => [...prev, { url: trimmed, isPrimary: prev.length === 0 }]);
+    setImageUrlInput('');
+  };
+
+  const setPrimaryImage = (idx: number) => {
+    setImages((prev) => prev.map((img, i) => ({ ...img, isPrimary: i === idx })));
+  };
+
+  const removeImage = (idx: number) => {
+    setImages((prev) => {
+      const filtered = prev.filter((_, i) => i !== idx);
+      if (filtered.length > 0 && !filtered.some((i) => i.isPrimary)) {
+        filtered[0] = { ...filtered[0], isPrimary: true };
+      }
+      return filtered;
+    });
+  };
+
+  const toggleSizeActive = (size: string) => {
+    setSizes((prev) =>
+      prev.map((s) => (s.size === size ? { ...s, active: !s.active } : s))
+    );
+  };
+
+  const updateSizeStock = (size: string, val: string) => {
+    const parsed = Math.max(0, Math.min(9999, parseInt(val || '0', 10) || 0));
+    setSizes((prev) =>
+      prev.map((s) => (s.size === size ? { ...s, stock: parsed } : s))
+    );
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError('');
+
+    const parsedPrice = Number(price);
+    const parsedCompare = compareAtPrice.trim() ? Number(compareAtPrice) : null;
+
+    if (!Number.isFinite(parsedPrice) || parsedPrice < 1000) {
+      setError('Ingresa un precio de venta válido (mínimo $1.000).');
+      return;
+    }
+    if (parsedCompare !== null && (!Number.isFinite(parsedCompare) || parsedCompare < 1000)) {
+      setError('El precio tachado de oferta no es válido.');
+      return;
+    }
+
+    const activeSizesPayload = sizes.filter((s) => s.active || s.stock > 0);
+    if (activeSizesPayload.length === 0) {
+      setError('Activa al menos una talla para este producto.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const url = product ? `/api/admin/products/${product.id}` : '/api/admin/products';
+      const method = product ? 'PATCH' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          brand: brand.trim(),
+          category,
+          description: description.trim(),
+          price: Math.round(parsedPrice),
+          compareAtPrice: parsedCompare !== null ? Math.round(parsedCompare) : null,
+          images,
+          sizes: activeSizesPayload,
+          active,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.product) {
+        setError(data.error || 'No se pudo guardar el producto.');
+        return;
+      }
+      onSaved(data.product as Product, !isEditing);
+    } catch {
+      setError('Error de conexión al guardar.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-0 sm:p-6"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={isEditing ? 'Editar tenis' : 'Nuevo par de tenis'}
+    >
+      <div
+        className="animate-modal-settle w-full h-full sm:h-auto sm:max-h-[92vh] sm:max-w-3xl bg-white sm:rounded-xl flex flex-col shadow-2xl overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-6 h-16 border-b border-[#E5E5E1] flex items-center justify-between shrink-0">
+          <h2 className="text-lg font-semibold text-[#141414]">
+            {isEditing ? `Editar: ${product?.name}` : 'Nuevo par de tenis'}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar editor"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-[#52524E] hover:bg-[#F2F2EF] cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+          {error && (
+            <div className="p-3 rounded-md bg-[#FDECEA] border border-[#F3C6C1] text-xs text-[#8C2D25] flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {/* Basic Info */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
+                Nombre del modelo
+              </label>
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Ej. AeroStride Carbon"
+                className="w-full h-10 px-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
+                Marca
+              </label>
+              <input
+                type="text"
+                required
+                value={brand}
+                onChange={(e) => setBrand(e.target.value)}
+                placeholder="Ej. Kinetix, Monza"
+                className="w-full h-10 px-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
+                Categoría
+              </label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value as ProductCategory)}
+                className="w-full h-10 px-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+              >
+                {CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-end pb-1.5">
+              <label className="inline-flex items-center gap-2.5 text-sm text-[#141414] cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={active}
+                  onChange={(e) => setActive(e.target.checked)}
+                  className="w-4 h-4 accent-[#141414]"
+                />
+                <span>Visible en la tienda pública</span>
+              </label>
+            </div>
+          </div>
+
+          {/* Pricing (RF-13) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#E5E5E1]">
+            <div>
+              <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
+                Precio actual (COP)
+              </label>
+              <input
+                type="number"
+                required
+                min={1000}
+                step={100}
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                placeholder="359900"
+                className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
+                Precio tachado / oferta (opcional)
+              </label>
+              <input
+                type="number"
+                min={1000}
+                step={100}
+                value={compareAtPrice}
+                onChange={(e) => setCompareAtPrice(e.target.value)}
+                placeholder="429900"
+                className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
+              Descripción
+            </label>
+            <textarea
+              rows={2}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Materiales, ajuste, uso recomendado..."
+              className="w-full p-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414] resize-none"
+            />
+          </div>
+
+          {/* Image Management (RF-12) */}
+          <div className="pt-4 border-t border-[#E5E5E1] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-[#141414]">Imágenes del producto</h3>
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#141414] text-white rounded-md hover:bg-[#2A2A28] disabled:opacity-60 cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>{uploading ? 'Subiendo...' : 'Subir fotos'}</span>
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                onChange={handleFileUpload}
+                className="hidden"
+              />
+              <input
+                ref={replaceInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleReplaceFile}
+                className="hidden"
+              />
+            </div>
+
+            <div className="flex gap-2">
+              <input
+                type="url"
+                value={imageUrlInput}
+                onChange={(e) => setImageUrlInput(e.target.value)}
+                placeholder="O pega una URL de imagen (https://...)"
+                className="flex-1 h-9 px-3 text-xs bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+              />
+              <button
+                type="button"
+                onClick={handleAddImageUrl}
+                className="h-9 px-3 text-xs font-medium border border-[#D4D4CE] rounded-md hover:border-[#141414] cursor-pointer"
+              >
+                Agregar URL
+              </button>
+            </div>
+
+            {images.length === 0 ? (
+              <p className="text-xs text-[#7A7A75] py-3">
+                Aún no hay fotos cargadas para este modelo.
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {images.map((img, idx) => (
+                  <div
+                    key={`${img.url}-${idx}`}
+                    className={`rounded-lg border overflow-hidden ${
+                      img.isPrimary ? 'border-[#141414]' : 'border-[#E5E5E1]'
+                    }`}
+                  >
+                    <div className="aspect-[4/3] bg-[#EFEFED]">
+                      <SafeImage
+                        src={img.url}
+                        alt={`Foto ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                        containerClassName="w-full h-full"
+                      />
+                    </div>
+                    <div className="p-2 flex items-center justify-between gap-1 bg-white">
+                      <button
+                        type="button"
+                        onClick={() => setPrimaryImage(idx)}
+                        className={`inline-flex items-center gap-1 text-xs cursor-pointer ${
+                          img.isPrimary
+                            ? 'text-[#141414] font-semibold'
+                            : 'text-[#61615C] hover:text-[#141414]'
+                        }`}
+                      >
+                        <Star
+                          className={`w-3.5 h-3.5 ${
+                            img.isPrimary ? 'fill-[#141414]' : ''
+                          }`}
+                        />
+                        <span>{img.isPrimary ? 'Principal' : 'Fijar'}</span>
+                      </button>
+
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReplaceIndex(idx);
+                            replaceInputRef.current?.click();
+                          }}
+                          className="text-xs text-[#52524E] hover:text-[#141414] px-1 cursor-pointer"
+                        >
+                          Cambiar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeImage(idx)}
+                          aria-label="Eliminar foto"
+                          className="text-[#7A7A75] hover:text-[#8C2D25] p-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Sizes & Stock Matrix (RF-14) */}
+          <div className="pt-4 border-t border-[#E5E5E1] space-y-3">
+            <h3 className="text-sm font-semibold text-[#141414]">
+              Tallas y stock disponible
+            </h3>
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+              {sizes.map((s) => (
+                <div
+                  key={s.size}
+                  className={`p-2.5 rounded-md border transition-colors ${
+                    s.active
+                      ? 'border-[#141414]/30 bg-white'
+                      : 'border-[#E5E5E1] bg-[#F4F4F0]'
+                  }`}
+                >
+                  <label className="flex items-center justify-between text-xs font-semibold text-[#141414] cursor-pointer mb-2">
+                    <span className="tabular-nums">Talla {s.size}</span>
+                    <input
+                      type="checkbox"
+                      checked={s.active}
+                      onChange={() => toggleSizeActive(s.size)}
+                      className="accent-[#141414]"
+                    />
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={9999}
+                    disabled={!s.active}
+                    value={s.stock}
+                    onChange={(e) => updateSizeStock(s.size, e.target.value)}
+                    aria-label={`Stock talla ${s.size}`}
+                    className="w-full h-8 px-2 text-xs font-mono tabular-nums bg-[#F8F8F6] border border-[#D4D4CE] rounded disabled:opacity-50"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </form>
+
+        <div className="px-6 py-4 border-t border-[#E5E5E1] bg-[#F8F8F6] flex items-center justify-end gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-10 px-4 text-xs font-semibold text-[#141414] border border-[#D4D4CE] rounded-md hover:border-[#141414] cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={(e) => {
+              const form = (e.currentTarget.closest('[role="dialog"]')?.querySelector('form') as HTMLFormElement | null);
+              form?.requestSubmit();
+            }}
+            className="h-10 px-5 text-xs font-semibold bg-[#141414] text-white rounded-md hover:bg-[#2A2A28] disabled:opacity-60 cursor-pointer"
+          >
+            {saving ? 'Guardando...' : isEditing ? 'Guardar cambios' : 'Publicar tenis'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
