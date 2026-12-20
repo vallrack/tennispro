@@ -494,7 +494,7 @@ export function PosView({
                 <input
                   type="number"
                   min={0}
-                  step={1000}
+                  step={1}
                   value={amountReceived}
                   onChange={(e) => setAmountReceived(e.target.value)}
                   placeholder="Recibido ($)"

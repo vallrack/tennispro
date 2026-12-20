@@ -549,7 +549,7 @@ export function SettingsPermissionsView({
                 <input
                   type="number"
                   min={0}
-                  step={1000}
+                  step={1}
                   value={shippingFee}
                   onChange={(e) => setShippingFee(e.target.value)}
                   className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
@@ -560,7 +560,7 @@ export function SettingsPermissionsView({
                 <input
                   type="number"
                   min={0}
-                  step={10000}
+                  step={1}
                   value={freeShippingThreshold}
                   onChange={(e) => setFreeShippingThreshold(e.target.value)}
                   className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"

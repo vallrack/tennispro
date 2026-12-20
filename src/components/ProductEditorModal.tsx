@@ -436,7 +436,7 @@ export function ProductEditorModal({
                 type="number"
                 required
                 min={1000}
-                step={100}
+                step={1}
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="359900"
@@ -451,7 +451,7 @@ export function ProductEditorModal({
               <input
                 type="number"
                 min={1000}
-                step={100}
+                step={1}
                 value={compareAtPrice}
                 onChange={(e) => setCompareAtPrice(e.target.value)}
                 placeholder="429900"
@@ -466,7 +466,7 @@ export function ProductEditorModal({
               <input
                 type="number"
                 min={0}
-                step={100}
+                step={1}
                 value={costPrice}
                 onChange={(e) => setCostPrice(e.target.value)}
                 placeholder="0"

@@ -186,7 +186,7 @@ export function CashControlView({
                   <input
                     type="number"
                     min={0}
-                    step={1000}
+                    step={1}
                     value={openingAmount}
                     onChange={(e) => setOpeningAmount(e.target.value)}
                     className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
@@ -250,7 +250,7 @@ export function CashControlView({
                     type="number"
                     required
                     min={0}
-                    step={500}
+                    step={1}
                     value={countedAmount}
                     onChange={(e) => setCountedAmount(e.target.value)}
                     placeholder={String(activeStats.expectedCash)}
@@ -293,7 +293,7 @@ export function CashControlView({
               type="number"
               required
               min={1}
-              step={100}
+              step={1}
               value={expAmount}
               onChange={(e) => setExpAmount(e.target.value)}
               placeholder="Monto ($)"

@@ -189,7 +189,7 @@ export function CreditAccountsView({
             <input
               type="number"
               min={0}
-              step={10000}
+              step={1}
               value={creditLimit}
               onChange={(e) => setCreditLimit(e.target.value)}
               placeholder="Cupo (0 = libre)"
@@ -287,7 +287,7 @@ export function CreditAccountsView({
                   type="number"
                   required
                   min={1}
-                  step={500}
+                  step={1}
                   value={payAmount}
                   onChange={(e) => setPayAmount(e.target.value)}
                   placeholder="Valor abono ($)"
