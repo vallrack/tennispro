@@ -24,7 +24,7 @@ const SEED_PRODUCTS: Product[] = [
   {
     id: '11111111-1111-4111-8111-111111111001',
     name: 'AeroStride Carbon Silver',
-    brand: 'Vértice Lab',
+    brand: 'Terliches',
     category: 'Running',
     description:
       'Silueta técnica de alto retorno con malla transpirable de doble densidad, refuerzos plateados termofusionados y suela anatómica pensada para largas jornadas urbanas o entrenamiento diario.',
@@ -212,7 +212,7 @@ const SEED_ORDERS: Order[] = [
       {
         productId: '11111111-1111-4111-8111-111111111001',
         name: 'AeroStride Carbon Silver',
-        brand: 'Vértice Lab',
+        brand: 'Terliches',
         size: '40',
         quantity: 1,
         unitPrice: 389900,
@@ -244,7 +244,7 @@ interface LocalDatabase {
 
 function getDefaultSettings(): StoreSettings {
   return {
-    storeName: 'Vértice Tenis',
+    storeName: 'TerlichesOnlineStore',
     whatsappNumber: process.env.STORE_WHATSAPP_NUMBER?.replace(/\D/g, '') || '573001234567',
     shippingFee: 15000,
     freeShippingThreshold: 350000,
@@ -252,7 +252,10 @@ function getDefaultSettings(): StoreSettings {
   };
 }
 
+const IS_VERCEL = Boolean(process.env.VERCEL);
+
 function ensureDirectories(): void {
+  if (IS_VERCEL) return;
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
@@ -374,20 +377,22 @@ function mapOrderFromDb(row: DbOrderRow): Order {
 let localDb: LocalDatabase = loadLocalDb();
 
 function loadLocalDb(): LocalDatabase {
-  ensureDirectories();
-  if (fs.existsSync(STORE_FILE)) {
-    try {
-      const raw = fs.readFileSync(STORE_FILE, 'utf-8');
-      const parsed = JSON.parse(raw) as Partial<LocalDatabase>;
-      return {
-        nextOrderSeq: typeof parsed.nextOrderSeq === 'number' ? parsed.nextOrderSeq : 1025,
-        products: Array.isArray(parsed.products) ? parsed.products : SEED_PRODUCTS,
-        orders: Array.isArray(parsed.orders) ? parsed.orders : SEED_ORDERS,
-        settings: parsed.settings ? { ...getDefaultSettings(), ...parsed.settings } : getDefaultSettings(),
-        admin: parsed.admin ?? null,
-      };
-    } catch {
-      // Corrupt file falls back cleanly to initial seed
+  if (!IS_VERCEL) {
+    ensureDirectories();
+    if (fs.existsSync(STORE_FILE)) {
+      try {
+        const raw = fs.readFileSync(STORE_FILE, 'utf-8');
+        const parsed = JSON.parse(raw) as Partial<LocalDatabase>;
+        return {
+          nextOrderSeq: typeof parsed.nextOrderSeq === 'number' ? parsed.nextOrderSeq : 1025,
+          products: Array.isArray(parsed.products) ? parsed.products : SEED_PRODUCTS,
+          orders: Array.isArray(parsed.orders) ? parsed.orders : SEED_ORDERS,
+          settings: parsed.settings ? { ...getDefaultSettings(), ...parsed.settings } : getDefaultSettings(),
+          admin: parsed.admin ?? null,
+        };
+      } catch {
+        // Corrupt file falls back cleanly to initial seed
+      }
     }
   }
   const initial: LocalDatabase = {
@@ -402,50 +407,58 @@ function loadLocalDb(): LocalDatabase {
 }
 
 function saveLocalDb(db: LocalDatabase): void {
+  if (IS_VERCEL) return;
   ensureDirectories();
   const tmpFile = `${STORE_FILE}.tmp`;
   fs.writeFileSync(tmpFile, JSON.stringify(db, null, 2), 'utf-8');
   fs.renameSync(tmpFile, STORE_FILE);
 }
 
-export async function initializeStorage(): Promise<void> {
-  ensureDirectories();
-  if (!supabaseAdmin) {
-    useSupabase = false;
-    return;
-  }
-  try {
-    // Check if the Supabase schema has been applied
-    const { data, error } = await supabaseAdmin.from('products').select('id').limit(1);
-    if (error) {
-      console.warn(
-        '[Supabase] No se encontraron tablas o falló la consulta inicial; usando respaldo local hasta ejecutar supabase/schema.sql:',
-        error.message
-      );
+let initPromise: Promise<void> | null = null;
+
+export function initializeStorage(): Promise<void> {
+  if (initPromise) return initPromise;
+  initPromise = (async () => {
+    ensureDirectories();
+    if (!supabaseAdmin) {
       useSupabase = false;
       return;
     }
-    useSupabase = true;
-    // Seed initial catalog into Supabase if empty
-    if (!data || data.length === 0) {
-      const rows = SEED_PRODUCTS.map((p) => ({
-        id: p.id,
-        name: p.name,
-        brand: p.brand,
-        category: p.category,
-        description: p.description,
-        price: p.price,
-        compare_at_price: p.compareAtPrice,
-        images: p.images,
-        sizes: p.sizes,
-        active: p.active,
-      }));
-      await supabaseAdmin.from('products').insert(rows);
+    try {
+      const { data, error } = await supabaseAdmin.from('products').select('id').limit(1);
+      if (error) {
+        console.warn(
+          '[Supabase] No se encontraron tablas o falló la consulta inicial; usando respaldo local hasta ejecutar supabase/schema.sql:',
+          error.message
+        );
+        useSupabase = false;
+        return;
+      }
+      useSupabase = true;
+      if (!data || data.length === 0) {
+        const rows = SEED_PRODUCTS.map((p) => ({
+          id: p.id,
+          name: p.name,
+          brand: p.brand,
+          category: p.category,
+          description: p.description,
+          price: p.price,
+          compare_at_price: p.compareAtPrice,
+          images: p.images,
+          sizes: p.sizes,
+          active: p.active,
+        }));
+        await supabaseAdmin.from('products').insert(rows);
+      }
+    } catch (err) {
+      console.warn(
+        '[Supabase] Error conectando, usando respaldo local:',
+        err instanceof Error ? err.message : err
+      );
+      useSupabase = false;
     }
-  } catch (err) {
-    console.warn('[Supabase] Error conectando, usando respaldo local:', err instanceof Error ? err.message : err);
-    useSupabase = false;
-  }
+  })();
+  return initPromise;
 }
 
 export function getBackendMeta(): BackendMeta {
@@ -453,6 +466,7 @@ export function getBackendMeta(): BackendMeta {
     storageMode: useSupabase ? 'supabase' : 'local',
     supabaseProjectRef: SUPABASE_PROJECT_REF,
     realtimeEnabled: true,
+    realtimeTransport: IS_VERCEL ? 'supabase' : 'websocket',
   };
 }
 
@@ -1054,6 +1068,12 @@ export async function saveUploadedImage(dataUrl: string): Promise<{ url: string 
         return { url: pub.publicUrl };
       }
     }
+  }
+
+  if (IS_VERCEL) {
+    throw new Error(
+      'En Vercel debes configurar Supabase Storage (SUPABASE_SERVICE_ROLE_KEY y bucket "sneaker-images") para subir fotos.'
+    );
   }
 
   ensureDirectories();

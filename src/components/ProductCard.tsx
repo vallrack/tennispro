@@ -22,7 +22,6 @@ export function ProductCard({ product, onOpenDetail, onAddToCart }: ProductCardP
 
   const [selectedSize, setSelectedSize] = useState<string>(() => availableSizes[0]?.size || '');
 
-  // Keep selectedSize valid if stock changes live via WebSocket
   const effectiveSelectedSize = useMemo(() => {
     const stillValid = product.sizes.find(
       (s) => s.size === selectedSize && s.active && s.stock > 0
@@ -37,18 +36,18 @@ export function ProductCard({ product, onOpenDetail, onAddToCart }: ProductCardP
 
   const stockColorClass =
     stockLabel === 'Disponible'
-      ? 'text-[#15693A]'
+      ? 'text-[#6CC48E]'
       : stockLabel === 'Pocas unidades'
-        ? 'text-[#A65F00]'
-        : 'text-[#8C2D25]';
+        ? 'text-[#E5B865]'
+        : 'text-[#E07A70]';
 
   return (
     <article className="group flex flex-col h-full transition-transform duration-200 ease-out hover:-translate-y-0.5">
-      {/* Studio product image */}
+      {/* Studio product image framed on obsidian */}
       <button
         type="button"
         onClick={() => onOpenDetail(product)}
-        className="relative w-full aspect-[4/3] bg-[#EFEFED] rounded-lg overflow-hidden cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]"
+        className="relative w-full aspect-[4/3] bg-[#EAEAE6] rounded-lg overflow-hidden border border-[#2A241A] group-hover:border-[#D4A24C]/55 transition-colors cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24C]"
         aria-label={`Ver detalle de ${product.name}`}
       >
         <SafeImage
@@ -61,10 +60,10 @@ export function ProductCard({ product, onOpenDetail, onAddToCart }: ProductCardP
 
       {/* Clean unboxed metadata */}
       <div className="pt-4 flex flex-col flex-1">
-        <div className="flex items-center justify-between gap-2 text-xs text-[#61615C]">
+        <div className="flex items-center justify-between gap-2 text-xs text-[#B0A695]">
           <span className="truncate">
             {product.brand}
-            <span className="mx-1.5" aria-hidden="true">·</span>
+            <span className="mx-1.5 text-[#5D5445]" aria-hidden="true">·</span>
             {product.category}
           </span>
           <span className={`font-medium whitespace-nowrap shrink-0 ${stockColorClass}`}>
@@ -75,18 +74,18 @@ export function ProductCard({ product, onOpenDetail, onAddToCart }: ProductCardP
         <button
           type="button"
           onClick={() => onOpenDetail(product)}
-          className="mt-1.5 text-left text-base font-semibold text-[#141414] hover:underline underline-offset-4 cursor-pointer line-clamp-1"
+          className="mt-1.5 text-left text-base font-semibold text-[#F5EFE4] hover:text-[#E5B865] transition-colors cursor-pointer line-clamp-1"
         >
           {product.name}
         </button>
 
         {/* Price row */}
         <div className="mt-1 flex items-baseline gap-2.5 tabular-nums">
-          <span className="text-[15px] font-semibold text-[#141414]">
+          <span className="text-[15px] font-semibold text-[#E5B865]">
             {formatCOP(product.price)}
           </span>
           {hasDiscount && product.compareAtPrice && (
-            <span className="text-xs text-[#7A7A75] line-through">
+            <span className="text-xs text-[#8E8474] line-through">
               {formatCOP(product.compareAtPrice)}
             </span>
           )}
@@ -110,10 +109,10 @@ export function ProductCard({ product, onOpenDetail, onAddToCart }: ProductCardP
                 }
                 className={`min-w-[34px] h-8 px-2 text-xs font-medium rounded border transition-colors tabular-nums ${
                   disabled
-                    ? 'border-[#E5E5E1] text-[#A8A8A2] line-through cursor-not-allowed bg-transparent'
+                    ? 'border-[#242018] text-[#5D5445] line-through cursor-not-allowed bg-transparent'
                     : isSelected
-                      ? 'border-[#141414] bg-[#141414] text-white cursor-pointer'
-                      : 'border-[#D8D8D3] text-[#141414] hover:border-[#141414] bg-white cursor-pointer'
+                      ? 'border-[#D4A24C] bg-[#D4A24C] text-[#090908] font-semibold cursor-pointer'
+                      : 'border-[#332B1E] text-[#F5EFE4] hover:border-[#D4A24C]/70 bg-[#12110F] cursor-pointer'
                 }`}
               >
                 {sizeObj.size}
@@ -132,8 +131,8 @@ export function ProductCard({ product, onOpenDetail, onAddToCart }: ProductCardP
             }}
             className={`flex-1 h-10 px-4 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
               isSoldOut || !effectiveSelectedSize
-                ? 'bg-[#E8E8E4] text-[#7A7A75] cursor-not-allowed'
-                : 'bg-[#141414] text-white hover:bg-[#2A2A28] cursor-pointer'
+                ? 'bg-[#1D1A15] text-[#6B6152] border border-[#2A241A] cursor-not-allowed'
+                : 'gold-action cursor-pointer'
             }`}
           >
             {isSoldOut ? 'Sin existencias' : `Agregar talla ${effectiveSelectedSize}`}
@@ -141,7 +140,7 @@ export function ProductCard({ product, onOpenDetail, onAddToCart }: ProductCardP
           <button
             type="button"
             onClick={() => onOpenDetail(product)}
-            className="h-10 px-3 text-xs font-medium text-[#141414] border border-[#D8D8D3] rounded-md hover:border-[#141414] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="h-10 px-3 text-xs font-medium text-[#F5EFE4] border border-[#332B1E] rounded-md hover:border-[#D4A24C] hover:text-[#E5B865] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Ver
           </button>

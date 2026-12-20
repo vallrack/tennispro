@@ -3,7 +3,7 @@ import { ArrowDownRight, Search, SlidersHorizontal, X } from 'lucide-react';
 import { AdminAuthView } from './components/AdminAuthView';
 import { AdminDashboard } from './components/AdminDashboard';
 import { CartDrawer } from './components/CartDrawer';
-import { Header, type AppView } from './components/Header';
+import { BRAND_LOGO_URL, Header, type AppView } from './components/Header';
 import { ProductCard } from './components/ProductCard';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { SafeImage } from './components/SafeImage';
@@ -23,11 +23,11 @@ import {
   type StoreSettings,
 } from './types/store';
 
-const CART_STORAGE_KEY = 'vertice_tenis_cart_v1';
+const CART_STORAGE_KEY = 'terliches_cart_v1';
 const HERO_IMAGE = '/src/assets/images/hero_sneaker_editorial_1797797472840.jpg';
 
 const DEFAULT_SETTINGS: StoreSettings = {
-  storeName: 'Vértice Tenis',
+  storeName: 'TerlichesOnlineStore',
   whatsappNumber: '573001234567',
   shippingFee: 15000,
   freeShippingThreshold: 350000,
@@ -53,11 +53,30 @@ function loadSavedCart(): CartItem[] {
 }
 
 export default function App() {
-  const [view, setView] = useState<AppView>('store');
+  const [view, setView] = useState<AppView>(() =>
+    typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')
+      ? 'admin'
+      : 'store'
+  );
+  const navigateTo = useCallback((nextView: AppView) => {
+    setView(nextView);
+    const targetPath = nextView === 'admin' ? '/admin' : '/';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setView(window.location.pathname.startsWith('/admin') ? 'admin' : 'store');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
-  // Server-synced state
   const [publicProducts, setPublicProducts] = useState<Product[]>([]);
   const [adminProducts, setAdminProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -68,13 +87,11 @@ export default function App() {
     realtimeEnabled: true,
   });
 
-  // Admin auth (strictly in React memory, never persisted to localStorage)
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [unreadOrdersCount, setUnreadOrdersCount] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
-  // Refs for WebSocket handler closure safety
   const adminTokenRef = useRef<string | null>(null);
   const soundEnabledRef = useRef(true);
   const wsRef = useRef<WebSocket | null>(null);
@@ -86,13 +103,11 @@ export default function App() {
     soundEnabledRef.current = soundEnabled;
   }, [soundEnabled]);
 
-  // Customer cart (persisted in localStorage per RF-06)
   const [cart, setCart] = useState<CartItem[]>(loadSavedCart);
   const [cartOpen, setCartOpen] = useState(false);
   const [cartNotices, setCartNotices] = useState<string[]>([]);
   const [detailProductId, setDetailProductId] = useState<string | null>(null);
 
-  // Toast feedback
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const showToast = useCallback((message: string) => {
@@ -103,7 +118,6 @@ export default function App() {
     }, 3600);
   }, []);
 
-  // Filters (RF-02)
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Todas');
   const [selectedBrand, setSelectedBrand] = useState('Todas');
@@ -112,7 +126,6 @@ export default function App() {
   const [sortBy, setSortBy] = useState<'recent' | 'price-asc' | 'price-desc'>('recent');
   const [showFiltersMobile, setShowFiltersMobile] = useState(false);
 
-  // Persist cart
   useEffect(() => {
     try {
       window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
@@ -121,7 +134,6 @@ export default function App() {
     }
   }, [cart]);
 
-  // Real-time cart reconciliation against updated catalog (RF-18)
   const reconcileCartWithProducts = useCallback((latestProducts: Product[]) => {
     const byId = new Map(latestProducts.map((p) => [p.id, p]));
     setCart((prevCart) => {
@@ -182,7 +194,6 @@ export default function App() {
     });
   }, []);
 
-  // Fetch initial catalog & settings
   useEffect(() => {
     let active = true;
     Promise.all([
@@ -193,7 +204,6 @@ export default function App() {
         if (!active) return;
         const list = Array.isArray(prodData.products) ? (prodData.products as Product[]) : [];
         setPublicProducts(list);
-        reconcileCartWithProducts(list);
         if (settData.settings) setSettings(settData.settings as StoreSettings);
         if (prodData.meta) setMeta(prodData.meta as BackendMeta);
       })
@@ -208,17 +218,16 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [reconcileCartWithProducts]);
+  }, []);
 
-  // Keep cart synced in real time whenever publicProducts updates (RF-18)
   useEffect(() => {
     if (!loading) {
       reconcileCartWithProducts(publicProducts);
     }
   }, [publicProducts, loading, reconcileCartWithProducts]);
 
-  // Real-time WebSocket connection with auto-reconnect (RF-17, RF-18, RF-19)
   useEffect(() => {
+    if (loading || meta.realtimeTransport === 'supabase') return;
     let disposed = false;
     let reconnectTimer: number | null = null;
 
@@ -247,9 +256,7 @@ export default function App() {
               settings?: StoreSettings;
               meta?: BackendMeta;
             };
-            if (Array.isArray(payload.products)) {
-              setPublicProducts(payload.products);
-            }
+            if (Array.isArray(payload.products)) setPublicProducts(payload.products);
             if (payload.settings) setSettings(payload.settings);
             if (payload.meta) setMeta(payload.meta);
           } else if (msg.event === 'admin:init') {
@@ -285,9 +292,7 @@ export default function App() {
               return [newOrder, ...prev];
             });
             setUnreadOrdersCount((c) => c + 1);
-            if (soundEnabledRef.current) {
-              playNewOrderChime();
-            }
+            if (soundEnabledRef.current) playNewOrderChime();
             showToast(
               `Nuevo pedido ${newOrder.orderNumber} de ${newOrder.customerName} (${formatCOP(
                 newOrder.total
@@ -318,13 +323,12 @@ export default function App() {
       if (reconnectTimer) window.clearTimeout(reconnectTimer);
       wsRef.current?.close();
     };
-  }, [reconcileCartWithProducts, showToast]);
+  }, [loading, meta.realtimeTransport, showToast]);
 
-  // Optional direct Supabase Realtime subscription if VITE_SUPABASE_ANON_KEY is provided
   useEffect(() => {
     if (!supabaseBrowserClient) return;
     const channel = supabaseBrowserClient
-      .channel('vertice-live-sync')
+      .channel('terliches-live-sync')
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'products' },
@@ -334,7 +338,57 @@ export default function App() {
             .then((data) => {
               if (Array.isArray(data.products)) {
                 setPublicProducts(data.products);
-                reconcileCartWithProducts(data.products);
+              }
+            })
+            .catch(() => undefined);
+          if (adminTokenRef.current) {
+            fetch('/api/admin/products', {
+              headers: { Authorization: `Bearer ${adminTokenRef.current}` },
+            })
+              .then((r) => (r.ok ? r.json() : null))
+              .then((data) => {
+                if (data && Array.isArray(data.products)) {
+                  setAdminProducts(data.products);
+                }
+              })
+              .catch(() => undefined);
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'store_settings' },
+        () => {
+          fetch('/api/settings')
+            .then((r) => r.json())
+            .then((data) => {
+              if (data.settings) setSettings(data.settings as StoreSettings);
+            })
+            .catch(() => undefined);
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'orders' },
+        () => {
+          if (!adminTokenRef.current) return;
+          fetch('/api/admin/orders', {
+            headers: { Authorization: `Bearer ${adminTokenRef.current}` },
+          })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (data && Array.isArray(data.orders)) {
+                setOrders(data.orders as Order[]);
+                setUnreadOrdersCount((c) => c + 1);
+                if (soundEnabledRef.current) playNewOrderChime();
+                const latest = data.orders[0] as Order | undefined;
+                if (latest) {
+                  showToast(
+                    `Nuevo pedido ${latest.orderNumber} de ${latest.customerName} (${formatCOP(
+                      latest.total
+                    )})`
+                  );
+                }
               }
             })
             .catch(() => undefined);
@@ -345,9 +399,8 @@ export default function App() {
     return () => {
       void supabaseBrowserClient?.removeChannel(channel);
     };
-  }, [reconcileCartWithProducts]);
+  }, [showToast]);
 
-  // Derived filter options & filtered catalog
   const availableBrands = useMemo(() => {
     const brands = Array.from(new Set(publicProducts.map((p) => p.brand))).sort();
     return ['Todas', ...brands];
@@ -422,7 +475,6 @@ export default function App() {
     setPriceRangeId('all');
   };
 
-  // Cart handlers (RF-04, RF-05)
   const handleAddToCart = (product: Product, size: string, qty = 1) => {
     const sizeObj = product.sizes.find((s) => s.size === size);
     if (!sizeObj || !sizeObj.active || sizeObj.stock <= 0) {
@@ -467,8 +519,7 @@ export default function App() {
 
   const handleUpdateCartQty = (productId: string, size: string, delta: number) => {
     const product = publicProducts.find((p) => p.id === productId);
-    const maxStock =
-      product?.sizes.find((s) => s.size === size && s.active)?.stock ?? 0;
+    const maxStock = product?.sizes.find((s) => s.size === size && s.active)?.stock ?? 0;
 
     setCart((prev) =>
       prev
@@ -495,13 +546,11 @@ export default function App() {
       .then((data) => {
         if (Array.isArray(data.products)) {
           setPublicProducts(data.products);
-          reconcileCartWithProducts(data.products);
         }
       })
       .catch(() => undefined);
   };
 
-  // Admin authentication callbacks
   const handleAdminAuthenticated = async (
     token: string,
     user: AdminUser,
@@ -545,15 +594,18 @@ export default function App() {
     setOrders([]);
     setUnreadOrdersCount(0);
     setView('store');
+    if (window.location.pathname !== '/') {
+      window.history.pushState({}, '', '/');
+    }
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F8F6] text-[#141414]">
+    <div className="min-h-screen flex flex-col bg-[#090908] text-[#F5EFE4]">
       <Header
         view={view}
         cartCount={cartCount}
         storeName={settings.storeName}
-        onNavigate={setView}
+        onNavigate={navigateTo}
         onSelectCategory={setSelectedCategory}
         onOpenCart={() => setCartOpen(true)}
       />
@@ -583,20 +635,23 @@ export default function App() {
           )
         ) : (
           <>
-            {/* Editorial Storefront Hero */}
-            <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 lg:pt-10 lg:pb-16">
+            {/* Editorial Luxury Hero */}
+            <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 lg:pt-12 lg:pb-16">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-                <div className="lg:col-span-5 flex flex-col justify-between py-2 lg:py-6">
+                <div className="lg:col-span-5 flex flex-col justify-between py-2 lg:py-4">
                   <div>
-                    <p className="text-xs font-medium text-[#61615C]">
+                    <img
+                      src={BRAND_LOGO_URL}
+                      alt={settings.storeName}
+                      className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover border border-[#D4A24C]/45 shadow-[0_0_40px_rgba(212,162,76,0.12)] mb-6"
+                    />
+                    <p className="text-xs font-medium text-[#D4A24C]">
                       Colección vigente · Stock por talla en vivo
                     </p>
-                    <h1
-                      className="mt-4 text-[clamp(2.35rem,4.1vw,3.5rem)] leading-[1.06] tracking-[-0.025em] font-semibold text-[#141414]"
-                    >
-                      Tenis diseñados para el ritmo urbano.
+                    <h1 className="mt-3 text-[clamp(2.25rem,4vw,3.35rem)] leading-[1.08] tracking-[-0.02em] font-semibold text-[#F5EFE4]">
+                      Estilo exclusivo en cada paso.
                     </h1>
-                    <p className="mt-5 text-[15px] leading-relaxed text-[#52524E] max-w-md">
+                    <p className="mt-5 text-[15px] leading-relaxed text-[#B0A695] max-w-md">
                       Elige tu talla con disponibilidad confirmada al instante y finaliza tu
                       pedido directo por WhatsApp con pago contraentrega o transferencia.
                     </p>
@@ -605,22 +660,25 @@ export default function App() {
                   <div className="mt-8 flex flex-wrap items-center gap-4">
                     <a
                       href="#catalogo"
-                      className="inline-flex items-center gap-2 h-11 px-6 bg-[#141414] text-white text-sm font-semibold rounded-md hover:bg-[#2A2A28] transition-colors whitespace-nowrap"
+                      className="gold-action inline-flex items-center gap-2 h-11 px-6 text-sm font-semibold rounded-md transition-colors whitespace-nowrap"
                     >
                       <span>Explorar catálogo</span>
                       <ArrowDownRight className="w-4 h-4" />
                     </a>
-                    <span className="text-xs text-[#61615C] tabular-nums">
-                      Envío gratis desde {formatCOP(settings.freeShippingThreshold)}
+                    <span className="text-xs text-[#B0A695] tabular-nums">
+                      Envío gratis desde{' '}
+                      <span className="text-[#E5B865] font-medium">
+                        {formatCOP(settings.freeShippingThreshold)}
+                      </span>
                     </span>
                   </div>
                 </div>
 
                 <div className="lg:col-span-7">
-                  <div className="w-full h-full min-h-[300px] lg:min-h-[430px] rounded-xl overflow-hidden bg-[#EFEFED]">
+                  <div className="w-full h-full min-h-[300px] lg:min-h-[440px] rounded-xl overflow-hidden bg-[#EAEAE6] border border-[#2A241A]">
                     <SafeImage
                       src={HERO_IMAGE}
-                      alt="Colección principal Vértice Tenis"
+                      alt={`Colección principal ${settings.storeName}`}
                       className="w-full h-full object-cover"
                       containerClassName="w-full h-full"
                     />
@@ -629,18 +687,18 @@ export default function App() {
               </div>
             </section>
 
-            {/* Catalog Section (RF-01, RF-02, RF-04) */}
+            {/* Catalog Section */}
             <section
               id="catalogo"
               className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pb-20 scroll-mt-20"
             >
-              <div className="border-t border-[#E5E5E1] pt-10">
+              <div className="border-t border-[#2A241A] pt-10">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
                   <div>
-                    <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#141414]">
+                    <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5EFE4]">
                       Catálogo disponible
                     </h2>
-                    <p className="mt-1 text-sm text-[#61615C] tabular-nums">
+                    <p className="mt-1 text-sm text-[#B0A695] tabular-nums">
                       {filteredProducts.length}{' '}
                       {filteredProducts.length === 1 ? 'referencia' : 'referencias'}
                       {activeFiltersCount > 0 ? ' encontradas' : ' en tienda'}
@@ -648,7 +706,7 @@ export default function App() {
                   </div>
 
                   {/* Category Segmented Tabs */}
-                  <div className="flex items-center gap-1 p-1 bg-[#EAEAE5] rounded-md overflow-x-auto max-w-full">
+                  <div className="flex items-center gap-1 p-1 bg-[#12110F] border border-[#2A241A] rounded-md overflow-x-auto max-w-full">
                     {(['Todas', ...CATEGORIES] as const).map((cat) => (
                       <button
                         key={cat}
@@ -656,8 +714,8 @@ export default function App() {
                         onClick={() => setSelectedCategory(cat)}
                         className={`px-3 py-1.5 text-xs font-medium rounded whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                           selectedCategory === cat
-                            ? 'bg-white text-[#141414] shadow-xs'
-                            : 'text-[#52524E] hover:text-[#141414]'
+                            ? 'bg-[#D4A24C] text-[#090908] font-semibold'
+                            : 'text-[#B0A695] hover:text-[#F5EFE4]'
                         }`}
                       >
                         {cat}
@@ -670,23 +728,25 @@ export default function App() {
                 <div className="mb-8 space-y-3">
                   <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
                     <div className="relative flex-1">
-                      <Search className="w-4 h-4 text-[#7A7A75] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Search className="w-4 h-4 text-[#8E8474] absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="search"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Buscar por modelo, marca o estilo..."
-                        className="w-full h-10 pl-10 pr-4 text-sm bg-white border border-[#D8D8D3] rounded-md focus:outline-none focus:border-[#141414]"
+                        className="w-full h-10 pl-10 pr-4 text-sm text-[#F5EFE4] placeholder-[#6B6152] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C]"
                       />
                     </div>
 
                     <button
                       type="button"
                       onClick={() => setShowFiltersMobile((s) => !s)}
-                      className="md:hidden h-10 px-4 inline-flex items-center justify-center gap-2 text-xs font-semibold bg-white border border-[#D8D8D3] rounded-md"
+                      className="md:hidden h-10 px-4 inline-flex items-center justify-center gap-2 text-xs font-semibold text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md"
                     >
-                      <SlidersHorizontal className="w-4 h-4" />
-                      <span>Filtros{activeFiltersCount > 0 ? ` (${activeFiltersCount})` : ''}</span>
+                      <SlidersHorizontal className="w-4 h-4 text-[#D4A24C]" />
+                      <span>
+                        Filtros{activeFiltersCount > 0 ? ` (${activeFiltersCount})` : ''}
+                      </span>
                     </button>
 
                     <div
@@ -698,10 +758,10 @@ export default function App() {
                         aria-label="Filtrar por marca"
                         value={selectedBrand}
                         onChange={(e) => setSelectedBrand(e.target.value)}
-                        className="h-10 px-3 text-xs font-medium bg-white border border-[#D8D8D3] rounded-md focus:outline-none focus:border-[#141414] cursor-pointer"
+                        className="h-10 px-3 text-xs font-medium text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] cursor-pointer"
                       >
                         {availableBrands.map((brand) => (
-                          <option key={brand} value={brand}>
+                          <option key={brand} value={brand} className="bg-[#12110F]">
                             {brand === 'Todas' ? 'Marca: Todas' : brand}
                           </option>
                         ))}
@@ -711,11 +771,13 @@ export default function App() {
                         aria-label="Filtrar por talla disponible"
                         value={selectedSizeFilter}
                         onChange={(e) => setSelectedSizeFilter(e.target.value)}
-                        className="h-10 px-3 text-xs font-medium bg-white border border-[#D8D8D3] rounded-md focus:outline-none focus:border-[#141414] cursor-pointer tabular-nums"
+                        className="h-10 px-3 text-xs font-medium text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] cursor-pointer tabular-nums"
                       >
-                        <option value="Todas">Talla: Todas</option>
+                        <option value="Todas" className="bg-[#12110F]">
+                          Talla: Todas
+                        </option>
                         {STANDARD_SIZES.map((sz) => (
-                          <option key={sz} value={sz}>
+                          <option key={sz} value={sz} className="bg-[#12110F]">
                             Talla {sz}
                           </option>
                         ))}
@@ -725,10 +787,10 @@ export default function App() {
                         aria-label="Filtrar por rango de precio"
                         value={priceRangeId}
                         onChange={(e) => setPriceRangeId(e.target.value)}
-                        className="h-10 px-3 text-xs font-medium bg-white border border-[#D8D8D3] rounded-md focus:outline-none focus:border-[#141414] cursor-pointer"
+                        className="h-10 px-3 text-xs font-medium text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] cursor-pointer"
                       >
                         {PRICE_RANGES.map((r) => (
-                          <option key={r.id} value={r.id}>
+                          <option key={r.id} value={r.id} className="bg-[#12110F]">
                             {r.label}
                           </option>
                         ))}
@@ -740,11 +802,17 @@ export default function App() {
                         onChange={(e) =>
                           setSortBy(e.target.value as 'recent' | 'price-asc' | 'price-desc')
                         }
-                        className="h-10 px-3 text-xs font-medium bg-white border border-[#D8D8D3] rounded-md focus:outline-none focus:border-[#141414] cursor-pointer"
+                        className="h-10 px-3 text-xs font-medium text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] cursor-pointer"
                       >
-                        <option value="recent">Más recientes</option>
-                        <option value="price-asc">Menor precio</option>
-                        <option value="price-desc">Mayor precio</option>
+                        <option value="recent" className="bg-[#12110F]">
+                          Más recientes
+                        </option>
+                        <option value="price-asc" className="bg-[#12110F]">
+                          Menor precio
+                        </option>
+                        <option value="price-desc" className="bg-[#12110F]">
+                          Mayor precio
+                        </option>
                       </select>
                     </div>
                   </div>
@@ -753,7 +821,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52524E] hover:text-[#141414] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#E5B865] hover:underline cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>Limpiar filtros activos</span>
@@ -766,29 +834,29 @@ export default function App() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12">
                     {[1, 2, 3].map((n) => (
                       <div key={n} className="space-y-3 animate-pulse">
-                        <div className="aspect-[4/3] bg-[#E8E8E4] rounded-lg" />
-                        <div className="h-3 w-28 bg-[#E8E8E4] rounded" />
-                        <div className="h-5 w-48 bg-[#E8E8E4] rounded" />
-                        <div className="h-4 w-24 bg-[#E8E8E4] rounded" />
+                        <div className="aspect-[4/3] bg-[#181612] rounded-lg border border-[#2A241A]" />
+                        <div className="h-3 w-28 bg-[#181612] rounded" />
+                        <div className="h-5 w-48 bg-[#181612] rounded" />
+                        <div className="h-4 w-24 bg-[#181612] rounded" />
                       </div>
                     ))}
                   </div>
                 ) : loadError ? (
-                  <div className="py-16 text-center text-sm text-[#8C2D25]">
+                  <div className="py-16 text-center text-sm text-[#E07A70]">
                     {loadError}
                   </div>
                 ) : filteredProducts.length === 0 ? (
-                  <div className="py-20 text-center border border-[#E5E5E1] rounded-xl bg-white">
-                    <p className="text-base font-semibold text-[#141414]">
+                  <div className="py-20 text-center border border-[#2A241A] rounded-xl bg-[#12110F]">
+                    <p className="text-base font-semibold text-[#F5EFE4]">
                       No encontramos tenis con esos filtros
                     </p>
-                    <p className="mt-1 text-sm text-[#61615C]">
+                    <p className="mt-1 text-sm text-[#B0A695]">
                       Prueba otra talla, rango de precio o limpia tu búsqueda.
                     </p>
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="mt-5 h-10 px-5 text-xs font-semibold bg-[#141414] text-white rounded-md hover:bg-[#2A2A28] cursor-pointer"
+                      className="gold-action mt-5 h-10 px-5 text-xs font-semibold rounded-md cursor-pointer"
                     >
                       Ver todo el catálogo
                     </button>
@@ -811,29 +879,36 @@ export default function App() {
         )}
       </main>
 
-      {/* Clean Minimal Footer */}
-      <footer className="border-t border-[#E5E5E1] bg-white">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#61615C]">
-          <div>
-            <span className="font-semibold text-[#141414]">{settings.storeName}</span>
-            <span className="mx-2" aria-hidden="true">·</span>
-            <span>Pedidos por WhatsApp y pago contraentrega o transferencia</span>
+      {/* Footer */}
+      <footer className="border-t border-[#2A241A] bg-[#0D0C0A]">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#B0A695]">
+          <div className="flex items-center gap-3">
+            <img
+              src={BRAND_LOGO_URL}
+              alt={settings.storeName}
+              className="w-8 h-8 rounded object-cover border border-[#D4A24C]/40 shrink-0"
+            />
+            <div>
+              <span className="font-semibold text-[#E5B865]">{settings.storeName}</span>
+              <span className="mx-2 text-[#5D5445]" aria-hidden="true">·</span>
+              <span>Pedidos por WhatsApp y pago contraentrega o transferencia</span>
+            </div>
           </div>
           <div className="flex items-center gap-5">
             <button
               type="button"
               onClick={() => {
-                setView('store');
+                navigateTo('store');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="hover:text-[#141414] cursor-pointer"
+              className="hover:text-[#E5B865] cursor-pointer"
             >
               Tienda
             </button>
             <button
               type="button"
-              onClick={() => setView('admin')}
-              className="hover:text-[#141414] cursor-pointer"
+              onClick={() => navigateTo('admin')}
+              className="hover:text-[#E5B865] cursor-pointer"
             >
               Panel Admin
             </button>
@@ -841,14 +916,12 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Product Detail Modal (RF-03) */}
       <ProductDetailModal
         product={detailProduct}
         onClose={() => setDetailProductId(null)}
         onAddToCart={handleAddToCart}
       />
 
-      {/* Cart & WhatsApp Checkout Drawer (RF-05..RF-09, RF-18) */}
       <CartDrawer
         open={cartOpen}
         items={cart}
@@ -863,19 +936,18 @@ export default function App() {
         onApplyValidationIssues={handleApplyValidationIssues}
       />
 
-      {/* Live Toast Notification (customer feedback & admin RF-19 alerts) */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="animate-toast-rise fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-6 z-50 max-w-sm bg-[#141414] text-white px-4 py-3 rounded-lg shadow-xl text-xs font-medium flex items-center gap-3"
+          className="animate-toast-rise fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-6 z-50 max-w-sm bg-[#181612] border border-[#D4A24C]/55 text-[#F5EFE4] px-4 py-3 rounded-lg shadow-2xl text-xs font-medium flex items-center gap-3"
         >
           <span className="leading-snug">{toast}</span>
           <button
             type="button"
             onClick={() => setToast(null)}
             aria-label="Cerrar aviso"
-            className="text-white/70 hover:text-white shrink-0 cursor-pointer"
+            className="text-[#B0A695] hover:text-[#E5B865] shrink-0 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>

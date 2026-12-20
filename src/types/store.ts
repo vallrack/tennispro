@@ -107,6 +107,7 @@ export interface BackendMeta {
   storageMode: 'supabase' | 'local';
   supabaseProjectRef: string;
   realtimeEnabled: boolean;
+  realtimeTransport?: 'websocket' | 'supabase';
 }
 
 export function getPrimaryImage(product: Product): string {
@@ -141,7 +142,7 @@ export function sanitizePhoneDigits(phone: string): string {
 export function buildStoreWhatsAppUrl(order: Order, storeWhatsAppNumber: string): string {
   const target = sanitizePhoneDigits(storeWhatsAppNumber) || '573001234567';
   const lines = [
-    `Hola *Vértice Tenis*, acabo de registrar mi pedido *${order.orderNumber}*.`,
+    `Hola *TerlichesOnlineStore*, acabo de registrar mi pedido *${order.orderNumber}*.`,
     ``,
     `*Cliente:* ${order.customerName}`,
     `*Celular:* ${order.customerPhone}`,
@@ -178,7 +179,7 @@ export function buildCustomerWhatsAppUrl(order: Order): string {
     digits = `57${digits}`;
   }
   const message = [
-    `Hola ${order.customerName}, te escribimos de *Vértice Tenis* respecto a tu pedido *${order.orderNumber}*.`,
+    `Hola ${order.customerName}, te escribimos de *TerlichesOnlineStore* respecto a tu pedido *${order.orderNumber}*.`,
     `Estado actual: *${order.status}*`,
     `Total: *${formatCOP(order.total)}*`,
   ].join('\n');

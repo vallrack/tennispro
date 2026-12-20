@@ -41,7 +41,6 @@ export function ProductDetailModal({
     setQuantity(1);
   }, [product?.id]);
 
-  // Real-time reconciliation if stock drops while modal is open
   const selectedSizeObj = useMemo(() => {
     if (!product) return undefined;
     return product.sizes.find((s) => s.size === selectedSize && s.active && s.stock > 0);
@@ -77,28 +76,28 @@ export function ProductDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-[2px] p-0 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-[3px] p-0 sm:p-6"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={product.name}
     >
       <div
-        className="animate-modal-settle relative w-full h-full sm:h-auto sm:max-h-[92vh] sm:max-w-4xl bg-[#F8F8F6] sm:rounded-xl overflow-y-auto shadow-2xl grid grid-cols-1 md:grid-cols-12"
+        className="animate-modal-settle relative w-full h-full sm:h-auto sm:max-h-[92vh] sm:max-w-4xl bg-[#12110F] sm:rounded-xl border border-[#2A241A] overflow-y-auto shadow-2xl grid grid-cols-1 md:grid-cols-12"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Cerrar detalle"
-          className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/90 text-[#141414] flex items-center justify-center hover:bg-white transition-colors cursor-pointer"
+          className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-[#090908]/85 border border-[#332B1E] text-[#F5EFE4] flex items-center justify-center hover:border-[#D4A24C] hover:text-[#E5B865] transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Left: Gallery */}
-        <div className="md:col-span-7 bg-[#EFEFED] p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div className="w-full aspect-[4/3] rounded-lg overflow-hidden bg-[#E7E7E3]">
+        <div className="md:col-span-7 bg-[#181612] p-5 sm:p-6 flex flex-col justify-between gap-4 border-b md:border-b-0 md:border-r border-[#2A241A]">
+          <div className="w-full aspect-[4/3] rounded-lg overflow-hidden bg-[#EAEAE6]">
             <SafeImage
               src={currentImg}
               alt={`${product.name} - vista ${activeImageIdx + 1}`}
@@ -116,8 +115,8 @@ export function ProductDetailModal({
                   onClick={() => setActiveImageIdx(idx)}
                   className={`w-20 h-16 shrink-0 rounded-md overflow-hidden border-2 transition-colors cursor-pointer ${
                     idx === activeImageIdx
-                      ? 'border-[#141414]'
-                      : 'border-transparent opacity-75 hover:opacity-100'
+                      ? 'border-[#D4A24C]'
+                      : 'border-transparent opacity-65 hover:opacity-100'
                   }`}
                 >
                   <SafeImage
@@ -134,56 +133,56 @@ export function ProductDetailModal({
 
         {/* Right: Contiguous Purchase Module */}
         <div className="md:col-span-5 p-6 sm:p-7 flex flex-col">
-          <div className="text-xs text-[#61615C] flex items-center gap-2">
+          <div className="text-xs text-[#B0A695] flex items-center gap-2">
             <span>{product.brand}</span>
-            <span aria-hidden="true">·</span>
+            <span className="text-[#5D5445]" aria-hidden="true">·</span>
             <span>{product.category}</span>
-            <span aria-hidden="true">·</span>
+            <span className="text-[#5D5445]" aria-hidden="true">·</span>
             <span
               className={
                 stockLabel === 'Disponible'
-                  ? 'text-[#15693A] font-medium'
+                  ? 'text-[#6CC48E] font-medium'
                   : stockLabel === 'Pocas unidades'
-                    ? 'text-[#A65F00] font-medium'
-                    : 'text-[#8C2D25] font-medium'
+                    ? 'text-[#E5B865] font-medium'
+                    : 'text-[#E07A70] font-medium'
               }
             >
               {stockLabel}
             </span>
           </div>
 
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#141414]">
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#F5EFE4]">
             {product.name}
           </h2>
 
           <div className="mt-3 flex items-baseline gap-3 tabular-nums">
-            <span className="text-2xl font-semibold text-[#141414]">
+            <span className="text-2xl font-semibold text-[#E5B865]">
               {formatCOP(product.price)}
             </span>
             {hasDiscount && product.compareAtPrice && (
-              <span className="text-sm text-[#7A7A75] line-through">
+              <span className="text-sm text-[#8E8474] line-through">
                 {formatCOP(product.compareAtPrice)}
               </span>
             )}
           </div>
 
-          <p className="mt-4 text-sm leading-relaxed text-[#52524E]">
+          <p className="mt-4 text-sm leading-relaxed text-[#B0A695]">
             {product.description || 'Calzado seleccionado con disponibilidad actualizada en vivo.'}
           </p>
 
-          <hr className="my-5 border-[#E5E5E1]" />
+          <hr className="my-5 border-[#2A241A]" />
 
           {/* Interactive Size Selector */}
           <div>
             <div className="flex items-center justify-between text-xs mb-2.5">
-              <span className="font-semibold text-[#141414]">Selecciona tu talla</span>
+              <span className="font-semibold text-[#F5EFE4]">Selecciona tu talla</span>
               {selectedSizeObj ? (
-                <span className="text-[#52524E] tabular-nums">
+                <span className="text-[#B0A695] tabular-nums">
                   {selectedSizeObj.stock}{' '}
                   {selectedSizeObj.stock === 1 ? 'par disponible' : 'pares disponibles'}
                 </span>
               ) : (
-                <span className="text-[#8C2D25]">Sin tallas disponibles</span>
+                <span className="text-[#E07A70]">Sin tallas disponibles</span>
               )}
             </div>
 
@@ -202,10 +201,10 @@ export function ProductDetailModal({
                     }}
                     className={`h-11 rounded-md border text-sm font-medium transition-colors flex flex-col items-center justify-center tabular-nums ${
                       disabled
-                        ? 'border-[#E5E5E1] text-[#A8A8A2] line-through cursor-not-allowed bg-[#F2F2EF]'
+                        ? 'border-[#242018] text-[#5D5445] line-through cursor-not-allowed bg-[#0D0C0A]'
                         : isSelected
-                          ? 'border-[#141414] bg-[#141414] text-white cursor-pointer'
-                          : 'border-[#D4D4CE] bg-white text-[#141414] hover:border-[#141414] cursor-pointer'
+                          ? 'border-[#D4A24C] bg-[#D4A24C] text-[#090908] font-semibold cursor-pointer'
+                          : 'border-[#332B1E] bg-[#181612] text-[#F5EFE4] hover:border-[#D4A24C]/70 cursor-pointer'
                     }`}
                   >
                     <span>{sizeObj.size}</span>
@@ -217,17 +216,17 @@ export function ProductDetailModal({
 
           {/* Quantity + CTA */}
           <div className="mt-6 flex items-center gap-3">
-            <div className="inline-flex items-center border border-[#D4D4CE] rounded-md bg-white h-11">
+            <div className="inline-flex items-center border border-[#332B1E] rounded-md bg-[#181612] h-11">
               <button
                 type="button"
                 disabled={!selectedSizeObj || quantity <= 1}
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 aria-label="Reducir cantidad"
-                className="w-10 h-full flex items-center justify-center text-[#141414] disabled:text-[#B5B5B0] cursor-pointer disabled:cursor-not-allowed"
+                className="w-10 h-full flex items-center justify-center text-[#F5EFE4] disabled:text-[#5D5445] cursor-pointer disabled:cursor-not-allowed"
               >
                 <Minus className="w-4 h-4" />
               </button>
-              <span className="w-8 text-center text-sm font-semibold tabular-nums">
+              <span className="w-8 text-center text-sm font-semibold tabular-nums text-[#F5EFE4]">
                 {quantity}
               </span>
               <button
@@ -235,7 +234,7 @@ export function ProductDetailModal({
                 disabled={!selectedSizeObj || quantity >= maxQty}
                 onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
                 aria-label="Aumentar cantidad"
-                className="w-10 h-full flex items-center justify-center text-[#141414] disabled:text-[#B5B5B0] cursor-pointer disabled:cursor-not-allowed"
+                className="w-10 h-full flex items-center justify-center text-[#F5EFE4] disabled:text-[#5D5445] cursor-pointer disabled:cursor-not-allowed"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -252,8 +251,8 @@ export function ProductDetailModal({
               }}
               className={`flex-1 h-11 px-5 rounded-md text-sm font-semibold transition-colors whitespace-nowrap ${
                 selectedSizeObj
-                  ? 'bg-[#141414] text-white hover:bg-[#2A2A28] cursor-pointer'
-                  : 'bg-[#E5E5E1] text-[#7A7A75] cursor-not-allowed'
+                  ? 'gold-action cursor-pointer'
+                  : 'bg-[#1D1A15] text-[#6B6152] border border-[#2A241A] cursor-not-allowed'
               }`}
             >
               {selectedSizeObj ? 'Agregar al carrito' : 'Agotado'}

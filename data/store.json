@@ -1,0 +1,384 @@
+{
+  "nextOrderSeq": 1025,
+  "products": [
+    {
+      "id": "11111111-1111-4111-8111-111111111001",
+      "name": "AeroStride Carbon Silver",
+      "brand": "Terliches",
+      "category": "Running",
+      "description": "Silueta técnica de alto retorno con malla transpirable de doble densidad, refuerzos plateados termofusionados y suela anatómica pensada para largas jornadas urbanas o entrenamiento diario.",
+      "price": 389900,
+      "compareAtPrice": 449900,
+      "images": [
+        {
+          "url": "/src/assets/images/hero_sneaker_editorial_1797797472840.jpg",
+          "isPrimary": true
+        },
+        {
+          "url": "/src/assets/images/sneaker_apex_runner_1797797472836.jpg",
+          "isPrimary": false
+        }
+      ],
+      "sizes": [
+        {
+          "size": "37",
+          "stock": 2,
+          "active": true
+        },
+        {
+          "size": "38",
+          "stock": 4,
+          "active": true
+        },
+        {
+          "size": "39",
+          "stock": 3,
+          "active": true
+        },
+        {
+          "size": "40",
+          "stock": 5,
+          "active": true
+        },
+        {
+          "size": "41",
+          "stock": 1,
+          "active": true
+        },
+        {
+          "size": "42",
+          "stock": 0,
+          "active": true
+        },
+        {
+          "size": "43",
+          "stock": 2,
+          "active": false
+        }
+      ],
+      "active": true,
+      "createdAt": "2026-12-10T14:00:00.000Z",
+      "updatedAt": "2026-12-18T11:30:00.000Z"
+    },
+    {
+      "id": "11111111-1111-4111-8111-111111111002",
+      "name": "Apex Knit Graphite",
+      "brand": "Kinetix",
+      "category": "Running",
+      "description": "Construcción superior en tejido knit sin costuras en tono hueso con estabilizador trasero en grafito mate y cápsula de amortiguación translúcida de respuesta progresiva.",
+      "price": 359900,
+      "compareAtPrice": null,
+      "images": [
+        {
+          "url": "/src/assets/images/sneaker_apex_runner_1797797472836.jpg",
+          "isPrimary": true
+        }
+      ],
+      "sizes": [
+        {
+          "size": "37",
+          "stock": 0,
+          "active": true
+        },
+        {
+          "size": "38",
+          "stock": 3,
+          "active": true
+        },
+        {
+          "size": "39",
+          "stock": 4,
+          "active": true
+        },
+        {
+          "size": "40",
+          "stock": 6,
+          "active": true
+        },
+        {
+          "size": "41",
+          "stock": 3,
+          "active": true
+        },
+        {
+          "size": "42",
+          "stock": 2,
+          "active": true
+        }
+      ],
+      "active": true,
+      "createdAt": "2026-12-11T10:15:00.000Z",
+      "updatedAt": "2026-12-18T12:00:00.000Z"
+    },
+    {
+      "id": "11111111-1111-4111-8111-111111111003",
+      "name": "Court Atelier Pine",
+      "brand": "Monza",
+      "category": "Casuales",
+      "description": "Clásico bajo de corte limpio elaborado en cuero flor blanco tiza, talonera en gamuza verde pino y suela cupsole cosida color crema para un estilo versátil y sobrio.",
+      "price": 299900,
+      "compareAtPrice": 349900,
+      "images": [
+        {
+          "url": "/src/assets/images/sneaker_court_classic_1797797473354.jpg",
+          "isPrimary": true
+        }
+      ],
+      "sizes": [
+        {
+          "size": "36",
+          "stock": 2,
+          "active": true
+        },
+        {
+          "size": "37",
+          "stock": 3,
+          "active": true
+        },
+        {
+          "size": "38",
+          "stock": 2,
+          "active": true
+        },
+        {
+          "size": "39",
+          "stock": 0,
+          "active": true
+        },
+        {
+          "size": "40",
+          "stock": 1,
+          "active": true
+        },
+        {
+          "size": "41",
+          "stock": 0,
+          "active": false
+        },
+        {
+          "size": "42",
+          "stock": 1,
+          "active": true
+        }
+      ],
+      "active": true,
+      "createdAt": "2026-12-12T09:00:00.000Z",
+      "updatedAt": "2026-12-19T08:45:00.000Z"
+    },
+    {
+      "id": "11111111-1111-4111-8111-111111111004",
+      "name": "Monolith Obsidian",
+      "brand": "Kinetix",
+      "category": "Deportivos",
+      "description": "Diseño urbano de volumen arquitectónico confeccionado en malla balística negra, paneles de gamuza grafito y entresuela esculpida con tracción multidireccional.",
+      "price": 419900,
+      "compareAtPrice": null,
+      "images": [
+        {
+          "url": "/src/assets/images/sneaker_urban_obsidian_1797797473545.jpg",
+          "isPrimary": true
+        }
+      ],
+      "sizes": [
+        {
+          "size": "38",
+          "stock": 1,
+          "active": true
+        },
+        {
+          "size": "39",
+          "stock": 2,
+          "active": true
+        },
+        {
+          "size": "40",
+          "stock": 1,
+          "active": true
+        },
+        {
+          "size": "41",
+          "stock": 0,
+          "active": true
+        },
+        {
+          "size": "42",
+          "stock": 0,
+          "active": true
+        }
+      ],
+      "active": true,
+      "createdAt": "2026-12-13T16:20:00.000Z",
+      "updatedAt": "2026-12-19T14:10:00.000Z"
+    },
+    {
+      "id": "11111111-1111-4111-8111-111111111005",
+      "name": "Ridge Terra Ripstop",
+      "brand": "Sierra Tech",
+      "category": "Trail",
+      "description": "Preparado para terrenos mixtos y ciudad: capellada ripstop arena resistente al desgaste, guardabarros en gamuza oliva y suela dentada de agarre agresivo en caucho oscuro.",
+      "price": 399900,
+      "compareAtPrice": 459900,
+      "images": [
+        {
+          "url": "/src/assets/images/sneaker_trail_sand_1797797474488.jpg",
+          "isPrimary": true
+        }
+      ],
+      "sizes": [
+        {
+          "size": "38",
+          "stock": 2,
+          "active": true
+        },
+        {
+          "size": "39",
+          "stock": 3,
+          "active": true
+        },
+        {
+          "size": "40",
+          "stock": 4,
+          "active": true
+        },
+        {
+          "size": "41",
+          "stock": 3,
+          "active": true
+        },
+        {
+          "size": "42",
+          "stock": 2,
+          "active": true
+        },
+        {
+          "size": "43",
+          "stock": 1,
+          "active": true
+        }
+      ],
+      "active": true,
+      "createdAt": "2026-12-14T11:40:00.000Z",
+      "updatedAt": "2026-12-19T17:00:00.000Z"
+    },
+    {
+      "id": "11111111-1111-4111-8111-111111111006",
+      "name": "Heritage 84 Cobalt",
+      "brand": "Monza",
+      "category": "Retro",
+      "description": "Inspiración atlética de los años ochenta actualizada con cuero alabastro flexible, puntera y talonera en gamuza azul cobalto y clásica suela de goma color miel.",
+      "price": 319900,
+      "compareAtPrice": null,
+      "images": [
+        {
+          "url": "/src/assets/images/sneaker_retro_cobalt_1797797475564.jpg",
+          "isPrimary": true
+        }
+      ],
+      "sizes": [
+        {
+          "size": "36",
+          "stock": 0,
+          "active": true
+        },
+        {
+          "size": "37",
+          "stock": 0,
+          "active": true
+        },
+        {
+          "size": "38",
+          "stock": 0,
+          "active": true
+        },
+        {
+          "size": "39",
+          "stock": 0,
+          "active": true
+        },
+        {
+          "size": "40",
+          "stock": 0,
+          "active": true
+        },
+        {
+          "size": "41",
+          "stock": 0,
+          "active": true
+        }
+      ],
+      "active": true,
+      "createdAt": "2026-12-15T13:05:00.000Z",
+      "updatedAt": "2026-12-20T09:15:00.000Z"
+    }
+  ],
+  "orders": [
+    {
+      "id": "22222222-2222-4222-8222-222222221023",
+      "orderNumber": "#ORD-1023",
+      "customerName": "Laura Méndez",
+      "customerPhone": "3104829104",
+      "deliveryType": "domicilio",
+      "city": "Medellín",
+      "address": "Cra 43A #14-109, Apto 702",
+      "paymentMethod": "transferencia",
+      "notes": "Por favor entregar en portería después de las 2 pm.",
+      "items": [
+        {
+          "productId": "11111111-1111-4111-8111-111111111003",
+          "name": "Court Atelier Pine",
+          "brand": "Monza",
+          "size": "38",
+          "quantity": 1,
+          "unitPrice": 299900,
+          "image": "/src/assets/images/sneaker_court_classic_1797797473354.jpg"
+        }
+      ],
+      "subtotal": 299900,
+      "shippingCost": 15000,
+      "total": 314900,
+      "status": "Confirmado",
+      "createdAt": "2026-12-20T09:42:00.000Z",
+      "updatedAt": "2026-12-20T10:05:00.000Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222221024",
+      "orderNumber": "#ORD-1024",
+      "customerName": "Mateo Restrepo",
+      "customerPhone": "3207451822",
+      "deliveryType": "domicilio",
+      "city": "Bogotá",
+      "address": "Calle 93 #11A-28, Of. 401",
+      "paymentMethod": "contraentrega",
+      "notes": "",
+      "items": [
+        {
+          "productId": "11111111-1111-4111-8111-111111111001",
+          "name": "AeroStride Carbon Silver",
+          "brand": "Terliches",
+          "size": "40",
+          "quantity": 1,
+          "unitPrice": 389900,
+          "image": "/src/assets/images/hero_sneaker_editorial_1797797472840.jpg"
+        }
+      ],
+      "subtotal": 389900,
+      "shippingCost": 0,
+      "total": 389900,
+      "status": "Pendiente",
+      "createdAt": "2026-12-20T11:28:00.000Z",
+      "updatedAt": "2026-12-20T11:28:00.000Z"
+    }
+  ],
+  "settings": {
+    "storeName": "TerlichesOnlineStore",
+    "whatsappNumber": "573001234567",
+    "shippingFee": 15000,
+    "freeShippingThreshold": 350000,
+    "currency": "COP"
+  },
+  "admin": {
+    "email": "juanadmin@vertice.com",
+    "passwordHash": "8eda4587358c5d8e24a1fcc06c7e39ad:10224710b07db416eddfededc6db7531cea5f7d7c902488433da208a90c689bc60129bd7d95766a0b16e25642f23e20bdf1428fbcdbc933f8fdb63770f63bc96",
+    "createdAt": "2026-12-20T20:18:45.642Z"
+  }
+}

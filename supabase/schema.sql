@@ -1,5 +1,5 @@
 -- ============================================================
--- Vértice Tenis — Esquema completo para Supabase (PostgreSQL)
+-- TerlichesOnlineStore — Esquema completo para Supabase (PostgreSQL)
 -- Proyecto: rdtmdrpfeqyszitegtrp
 -- Ejecuta este archivo en el SQL Editor de tu panel Supabase.
 -- ============================================================
@@ -52,7 +52,7 @@ create table if not exists public.orders (
 -- 5. Tabla de configuración de la tienda (WhatsApp, envío gratis, etc.)
 create table if not exists public.store_settings (
   id integer primary key check (id = 1),
-  store_name text not null default 'Vértice Tenis',
+  store_name text not null default 'TerlichesOnlineStore',
   whatsapp_number text not null default '573001234567',
   shipping_fee integer not null default 15000,
   free_shipping_threshold integer not null default 350000,

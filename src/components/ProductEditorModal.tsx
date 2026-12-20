@@ -11,7 +11,7 @@ import {
 import { SafeImage } from './SafeImage';
 
 interface ProductEditorModalProps {
-  product: Product | null; // null => creating new product
+  product: Product | null;
   token: string;
   onClose: () => void;
   onSaved: (product: Product, isNew: boolean) => void;
@@ -227,25 +227,25 @@ export function ProductEditorModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-0 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-0 sm:p-6"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={isEditing ? 'Editar tenis' : 'Nuevo par de tenis'}
     >
       <div
-        className="animate-modal-settle w-full h-full sm:h-auto sm:max-h-[92vh] sm:max-w-3xl bg-white sm:rounded-xl flex flex-col shadow-2xl overflow-hidden"
+        className="animate-modal-settle w-full h-full sm:h-auto sm:max-h-[92vh] sm:max-w-3xl bg-[#12110F] sm:rounded-xl border border-[#2A241A] flex flex-col shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 h-16 border-b border-[#E5E5E1] flex items-center justify-between shrink-0">
-          <h2 className="text-lg font-semibold text-[#141414]">
+        <div className="px-6 h-16 border-b border-[#2A241A] flex items-center justify-between shrink-0">
+          <h2 className="text-lg font-semibold text-[#F5EFE4]">
             {isEditing ? `Editar: ${product?.name}` : 'Nuevo par de tenis'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar editor"
-            className="w-9 h-9 rounded-full flex items-center justify-center text-[#52524E] hover:bg-[#F2F2EF] cursor-pointer"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-[#B0A695] hover:text-[#F5EFE4] hover:bg-[#1E1B16] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -253,7 +253,7 @@ export function ProductEditorModal({
 
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
           {error && (
-            <div className="p-3 rounded-md bg-[#FDECEA] border border-[#F3C6C1] text-xs text-[#8C2D25] flex items-start gap-2">
+            <div className="p-3 rounded-md bg-[#2A1412] border border-[#6E2A24] text-xs text-[#F2A7A0] flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -262,7 +262,7 @@ export function ProductEditorModal({
           {/* Basic Info */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
+              <label className="block text-xs font-medium text-[#D6CEBF] mb-1.5">
                 Nombre del modelo
               </label>
               <input
@@ -271,12 +271,12 @@ export function ProductEditorModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ej. AeroStride Carbon"
-                className="w-full h-10 px-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+                className="w-full h-10 px-3 text-sm text-[#F5EFE4] placeholder-[#6B6152] bg-[#090908] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
+              <label className="block text-xs font-medium text-[#D6CEBF] mb-1.5">
                 Marca
               </label>
               <input
@@ -284,22 +284,22 @@ export function ProductEditorModal({
                 required
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
-                placeholder="Ej. Kinetix, Monza"
-                className="w-full h-10 px-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+                placeholder="Ej. Terliches, Kinetix, Monza"
+                className="w-full h-10 px-3 text-sm text-[#F5EFE4] placeholder-[#6B6152] bg-[#090908] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
+              <label className="block text-xs font-medium text-[#D6CEBF] mb-1.5">
                 Categoría
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as ProductCategory)}
-                className="w-full h-10 px-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+                className="w-full h-10 px-3 text-sm text-[#F5EFE4] bg-[#090908] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C]"
               >
                 {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
+                  <option key={cat} value={cat} className="bg-[#12110F]">
                     {cat}
                   </option>
                 ))}
@@ -307,12 +307,12 @@ export function ProductEditorModal({
             </div>
 
             <div className="flex items-end pb-1.5">
-              <label className="inline-flex items-center gap-2.5 text-sm text-[#141414] cursor-pointer select-none">
+              <label className="inline-flex items-center gap-2.5 text-sm text-[#F5EFE4] cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={active}
                   onChange={(e) => setActive(e.target.checked)}
-                  className="w-4 h-4 accent-[#141414]"
+                  className="w-4 h-4 accent-[#D4A24C]"
                 />
                 <span>Visible en la tienda pública</span>
               </label>
@@ -320,9 +320,9 @@ export function ProductEditorModal({
           </div>
 
           {/* Pricing (RF-13) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#E5E5E1]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#2A241A]">
             <div>
-              <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
+              <label className="block text-xs font-medium text-[#D6CEBF] mb-1.5">
                 Precio actual (COP)
               </label>
               <input
@@ -333,12 +333,12 @@ export function ProductEditorModal({
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="359900"
-                className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+                className="w-full h-10 px-3 text-sm font-mono tabular-nums text-[#F5EFE4] placeholder-[#6B6152] bg-[#090908] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
+              <label className="block text-xs font-medium text-[#D6CEBF] mb-1.5">
                 Precio tachado / oferta (opcional)
               </label>
               <input
@@ -348,13 +348,13 @@ export function ProductEditorModal({
                 value={compareAtPrice}
                 onChange={(e) => setCompareAtPrice(e.target.value)}
                 placeholder="429900"
-                className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+                className="w-full h-10 px-3 text-sm font-mono tabular-nums text-[#F5EFE4] placeholder-[#6B6152] bg-[#090908] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
+            <label className="block text-xs font-medium text-[#D6CEBF] mb-1.5">
               Descripción
             </label>
             <textarea
@@ -362,19 +362,19 @@ export function ProductEditorModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Materiales, ajuste, uso recomendado..."
-              className="w-full p-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414] resize-none"
+              className="w-full p-3 text-sm text-[#F5EFE4] placeholder-[#6B6152] bg-[#090908] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] resize-none"
             />
           </div>
 
           {/* Image Management (RF-12) */}
-          <div className="pt-4 border-t border-[#E5E5E1] space-y-3">
+          <div className="pt-4 border-t border-[#2A241A] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-[#141414]">Imágenes del producto</h3>
+              <h3 className="text-sm font-semibold text-[#F5EFE4]">Imágenes del producto</h3>
               <button
                 type="button"
                 disabled={uploading}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#141414] text-white rounded-md hover:bg-[#2A2A28] disabled:opacity-60 cursor-pointer"
+                className="gold-action inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md disabled:opacity-60 cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>{uploading ? 'Subiendo...' : 'Subir fotos'}</span>
@@ -402,19 +402,19 @@ export function ProductEditorModal({
                 value={imageUrlInput}
                 onChange={(e) => setImageUrlInput(e.target.value)}
                 placeholder="O pega una URL de imagen (https://...)"
-                className="flex-1 h-9 px-3 text-xs bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+                className="flex-1 h-9 px-3 text-xs text-[#F5EFE4] placeholder-[#6B6152] bg-[#090908] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C]"
               />
               <button
                 type="button"
                 onClick={handleAddImageUrl}
-                className="h-9 px-3 text-xs font-medium border border-[#D4D4CE] rounded-md hover:border-[#141414] cursor-pointer"
+                className="h-9 px-3 text-xs font-medium text-[#F5EFE4] border border-[#332B1E] rounded-md hover:border-[#D4A24C] hover:text-[#E5B865] cursor-pointer"
               >
                 Agregar URL
               </button>
             </div>
 
             {images.length === 0 ? (
-              <p className="text-xs text-[#7A7A75] py-3">
+              <p className="text-xs text-[#8E8474] py-3">
                 Aún no hay fotos cargadas para este modelo.
               </p>
             ) : (
@@ -423,10 +423,10 @@ export function ProductEditorModal({
                   <div
                     key={`${img.url}-${idx}`}
                     className={`rounded-lg border overflow-hidden ${
-                      img.isPrimary ? 'border-[#141414]' : 'border-[#E5E5E1]'
+                      img.isPrimary ? 'border-[#D4A24C]' : 'border-[#2A241A]'
                     }`}
                   >
-                    <div className="aspect-[4/3] bg-[#EFEFED]">
+                    <div className="aspect-[4/3] bg-[#EAEAE6]">
                       <SafeImage
                         src={img.url}
                         alt={`Foto ${idx + 1}`}
@@ -434,19 +434,19 @@ export function ProductEditorModal({
                         containerClassName="w-full h-full"
                       />
                     </div>
-                    <div className="p-2 flex items-center justify-between gap-1 bg-white">
+                    <div className="p-2 flex items-center justify-between gap-1 bg-[#181612]">
                       <button
                         type="button"
                         onClick={() => setPrimaryImage(idx)}
                         className={`inline-flex items-center gap-1 text-xs cursor-pointer ${
                           img.isPrimary
-                            ? 'text-[#141414] font-semibold'
-                            : 'text-[#61615C] hover:text-[#141414]'
+                            ? 'text-[#E5B865] font-semibold'
+                            : 'text-[#B0A695] hover:text-[#F5EFE4]'
                         }`}
                       >
                         <Star
                           className={`w-3.5 h-3.5 ${
-                            img.isPrimary ? 'fill-[#141414]' : ''
+                            img.isPrimary ? 'fill-[#E5B865]' : ''
                           }`}
                         />
                         <span>{img.isPrimary ? 'Principal' : 'Fijar'}</span>
@@ -459,7 +459,7 @@ export function ProductEditorModal({
                             setReplaceIndex(idx);
                             replaceInputRef.current?.click();
                           }}
-                          className="text-xs text-[#52524E] hover:text-[#141414] px-1 cursor-pointer"
+                          className="text-xs text-[#B0A695] hover:text-[#F5EFE4] px-1 cursor-pointer"
                         >
                           Cambiar
                         </button>
@@ -467,7 +467,7 @@ export function ProductEditorModal({
                           type="button"
                           onClick={() => removeImage(idx)}
                           aria-label="Eliminar foto"
-                          className="text-[#7A7A75] hover:text-[#8C2D25] p-1 cursor-pointer"
+                          className="text-[#8E8474] hover:text-[#E07A70] p-1 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -480,8 +480,8 @@ export function ProductEditorModal({
           </div>
 
           {/* Sizes & Stock Matrix (RF-14) */}
-          <div className="pt-4 border-t border-[#E5E5E1] space-y-3">
-            <h3 className="text-sm font-semibold text-[#141414]">
+          <div className="pt-4 border-t border-[#2A241A] space-y-3">
+            <h3 className="text-sm font-semibold text-[#F5EFE4]">
               Tallas y stock disponible
             </h3>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
@@ -490,17 +490,17 @@ export function ProductEditorModal({
                   key={s.size}
                   className={`p-2.5 rounded-md border transition-colors ${
                     s.active
-                      ? 'border-[#141414]/30 bg-white'
-                      : 'border-[#E5E5E1] bg-[#F4F4F0]'
+                      ? 'border-[#D4A24C]/40 bg-[#181612]'
+                      : 'border-[#242018] bg-[#0D0C0A]'
                   }`}
                 >
-                  <label className="flex items-center justify-between text-xs font-semibold text-[#141414] cursor-pointer mb-2">
+                  <label className="flex items-center justify-between text-xs font-semibold text-[#F5EFE4] cursor-pointer mb-2">
                     <span className="tabular-nums">Talla {s.size}</span>
                     <input
                       type="checkbox"
                       checked={s.active}
                       onChange={() => toggleSizeActive(s.size)}
-                      className="accent-[#141414]"
+                      className="accent-[#D4A24C]"
                     />
                   </label>
                   <input
@@ -511,7 +511,7 @@ export function ProductEditorModal({
                     value={s.stock}
                     onChange={(e) => updateSizeStock(s.size, e.target.value)}
                     aria-label={`Stock talla ${s.size}`}
-                    className="w-full h-8 px-2 text-xs font-mono tabular-nums bg-[#F8F8F6] border border-[#D4D4CE] rounded disabled:opacity-50"
+                    className="w-full h-8 px-2 text-xs font-mono tabular-nums text-[#F5EFE4] bg-[#090908] border border-[#332B1E] rounded disabled:opacity-40"
                   />
                 </div>
               ))}
@@ -519,11 +519,11 @@ export function ProductEditorModal({
           </div>
         </form>
 
-        <div className="px-6 py-4 border-t border-[#E5E5E1] bg-[#F8F8F6] flex items-center justify-end gap-3 shrink-0">
+        <div className="px-6 py-4 border-t border-[#2A241A] bg-[#0D0C0A] flex items-center justify-end gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="h-10 px-4 text-xs font-semibold text-[#141414] border border-[#D4D4CE] rounded-md hover:border-[#141414] cursor-pointer"
+            className="h-10 px-4 text-xs font-semibold text-[#F5EFE4] border border-[#332B1E] rounded-md hover:border-[#D4A24C] cursor-pointer"
           >
             Cancelar
           </button>
@@ -531,10 +531,12 @@ export function ProductEditorModal({
             type="button"
             disabled={saving}
             onClick={(e) => {
-              const form = (e.currentTarget.closest('[role="dialog"]')?.querySelector('form') as HTMLFormElement | null);
+              const form = e.currentTarget
+                .closest('[role="dialog"]')
+                ?.querySelector('form') as HTMLFormElement | null;
               form?.requestSubmit();
             }}
-            className="h-10 px-5 text-xs font-semibold bg-[#141414] text-white rounded-md hover:bg-[#2A2A28] disabled:opacity-60 cursor-pointer"
+            className="gold-action h-10 px-5 text-xs font-semibold rounded-md disabled:opacity-60 cursor-pointer"
           >
             {saving ? 'Guardando...' : isEditing ? 'Guardar cambios' : 'Publicar tenis'}
           </button>

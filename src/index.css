@@ -1,17 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #090908;
+  --color-surface: #12110f;
+  --color-surface-raised: #181612;
+  --color-hairline: #2a241a;
+  --color-ivory: #f5efe4;
+  --color-champagne: #b0a695;
+  --color-gold: #d4a24c;
+  --color-gold-bright: #e5b865;
+  --color-gold-deep: #9c7129;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: #f8f8f6;
-    color: #141414;
+    background-color: #090908;
+    color: #f5efe4;
+    color-scheme: dark;
   }
 
   h1, h2, h3 {
@@ -24,7 +35,15 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Smooth slide-in drawers & modal settling */
+.gold-action {
+  background: linear-gradient(135deg, #c69138 0%, #e5b865 55%, #b8842f 100%);
+  color: #090908;
+}
+
+.gold-action:hover {
+  background: linear-gradient(135deg, #d4a24c 0%, #f0ca7d 55%, #c69138 100%);
+}
+
 @keyframes panel-in-right {
   from {
     transform: translateX(100%);
