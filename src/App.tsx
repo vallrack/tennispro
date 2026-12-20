@@ -4,34 +4,42 @@ import { AdminAuthView } from './components/AdminAuthView';
 import { AdminDashboard } from './components/AdminDashboard';
 import { CartDrawer } from './components/CartDrawer';
 import { Header, type AppView } from './components/Header';
+import { InvoicePage } from './components/InvoicePage';
 import { ProductCard } from './components/ProductCard';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { SafeImage } from './components/SafeImage';
 import { playNewOrderChime } from './lib/sound';
 import { supabaseBrowserClient } from './lib/supabaseClient';
 import {
-  CATEGORIES,
+  DEFAULT_STORE_NAME,
   STANDARD_SIZES,
   formatCOP,
+  getDefaultPermissions,
+  getDefaultReceiptSettings,
   getPrimaryImage,
   type AdminUser,
   type BackendMeta,
   type CartItem,
   type CartValidationIssue,
+  type Category,
   type Order,
   type Product,
   type StoreSettings,
 } from './types/store';
 
-const CART_STORAGE_KEY = 'vertice_tenis_cart_v1';
+const CART_STORAGE_KEY = 'terliches_online_store_cart_v1';
+const ADMIN_TOKEN_STORAGE_KEY = 'terliches_admin_session_v1';
 const HERO_IMAGE = '/src/assets/images/hero_sneaker_editorial_1797797472840.jpg';
 
 const DEFAULT_SETTINGS: StoreSettings = {
-  storeName: 'Vértice Tenis',
-  whatsappNumber: '573001234567',
+  storeName: DEFAULT_STORE_NAME,
+  whatsappNumber: '',
   shippingFee: 15000,
   freeShippingThreshold: 350000,
+  autoSendInvoice: true,
   currency: 'COP',
+  receipt: getDefaultReceiptSettings(DEFAULT_STORE_NAME),
+  permissions: getDefaultPermissions(),
 };
 
 const PRICE_RANGES = [
@@ -52,14 +60,70 @@ function loadSavedCart(): CartItem[] {
   }
 }
 
+function loadSavedAdminToken(): string | null {
+  try {
+    const token = window.localStorage.getItem(ADMIN_TOKEN_STORAGE_KEY);
+    return token && token.trim() ? token.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveAdminToken(token: string | null): void {
+  try {
+    if (token) {
+      window.localStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
+    } else {
+      window.localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Storage quota ignored
+  }
+}
+
+function getInvoiceTokenFromPath(pathname = window.location.pathname): string | null {
+  const match = pathname.match(/^\/factura\/([a-f0-9]{24,64})$/i);
+  return match ? match[1] : null;
+}
+
+function getInitialView(): AppView {
+  const path = window.location.pathname;
+  if (getInvoiceTokenFromPath(path)) return 'invoice';
+  return path === '/admin' || path.startsWith('/admin/') ? 'admin' : 'store';
+}
+
 export default function App() {
-  const [view, setView] = useState<AppView>('store');
+  const [view, setView] = useState<AppView>(getInitialView);
+  const [invoiceRouteToken, setInvoiceRouteToken] = useState<string | null>(() =>
+    getInvoiceTokenFromPath()
+  );
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+
+  const navigate = useCallback((nextView: AppView) => {
+    setView(nextView);
+    if (nextView !== 'invoice') {
+      setInvoiceRouteToken(null);
+    }
+    const targetPath = nextView === 'admin' ? '/admin' : '/';
+    if (nextView !== 'invoice' && window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setView(getInitialView());
+      setInvoiceRouteToken(getInvoiceTokenFromPath());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Server-synced state
   const [publicProducts, setPublicProducts] = useState<Product[]>([]);
   const [adminProducts, setAdminProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
   const [meta, setMeta] = useState<BackendMeta>({
@@ -68,9 +132,10 @@ export default function App() {
     realtimeEnabled: true,
   });
 
-  // Admin auth (strictly in React memory, never persisted to localStorage)
+  // Admin auth (persisted in localStorage and verified server-side so refreshes keep the session)
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
+  const [restoringAdmin, setRestoringAdmin] = useState<boolean>(() => Boolean(loadSavedAdminToken()));
   const [unreadOrdersCount, setUnreadOrdersCount] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
@@ -88,9 +153,14 @@ export default function App() {
 
   // Customer cart (persisted in localStorage per RF-06)
   const [cart, setCart] = useState<CartItem[]>(loadSavedCart);
+  const cartRef = useRef<CartItem[]>(cart);
   const [cartOpen, setCartOpen] = useState(false);
   const [cartNotices, setCartNotices] = useState<string[]>([]);
   const [detailProductId, setDetailProductId] = useState<string | null>(null);
+
+  useEffect(() => {
+    cartRef.current = cart;
+  }, [cart]);
 
   // Toast feedback
   const [toast, setToast] = useState<string | null>(null);
@@ -123,78 +193,83 @@ export default function App() {
 
   // Real-time cart reconciliation against updated catalog (RF-18)
   const reconcileCartWithProducts = useCallback((latestProducts: Product[]) => {
+    const prevCart = cartRef.current;
+    if (prevCart.length === 0) return;
+
     const byId = new Map(latestProducts.map((p) => [p.id, p]));
-    setCart((prevCart) => {
-      if (prevCart.length === 0) return prevCart;
-      let changed = false;
-      const newNotices: string[] = [];
-      const nextCart: CartItem[] = [];
+    let changed = false;
+    const newNotices: string[] = [];
+    const nextCart: CartItem[] = [];
 
-      for (const item of prevCart) {
-        const product = byId.get(item.productId);
-        if (!product || !product.active) {
-          changed = true;
-          newNotices.push(`"${item.name}" fue retirado del catálogo y se quitó de tu bolsa.`);
-          continue;
-        }
-        const sizeObj = product.sizes.find((s) => s.size === item.size);
-        if (!sizeObj || !sizeObj.active || sizeObj.stock <= 0) {
-          changed = true;
-          newNotices.push(
-            `${product.name} (talla ${item.size}) ya no tiene stock disponible y se retiró de tu bolsa.`
-          );
-          continue;
-        }
-        let nextQty = item.quantity;
-        if (nextQty > sizeObj.stock) {
-          changed = true;
-          nextQty = sizeObj.stock;
-          newNotices.push(
-            `Ajustamos ${product.name} (talla ${item.size}) a ${sizeObj.stock} ${
-              sizeObj.stock === 1 ? 'par disponible' : 'pares disponibles'
-            }.`
-          );
-        }
-        let nextPrice = item.unitPrice;
-        if (nextPrice !== product.price) {
-          changed = true;
-          nextPrice = product.price;
-          newNotices.push(
-            `El precio de ${product.name} se actualizó de ${formatCOP(
-              item.unitPrice
-            )} a ${formatCOP(product.price)}.`
-          );
-        }
-        nextCart.push({
-          ...item,
-          name: product.name,
-          brand: product.brand,
-          image: getPrimaryImage(product),
-          quantity: nextQty,
-          unitPrice: nextPrice,
-        });
+    for (const item of prevCart) {
+      const product = byId.get(item.productId);
+      if (!product || !product.active) {
+        changed = true;
+        newNotices.push(`"${item.name}" fue retirado del catálogo y se quitó de tu bolsa.`);
+        continue;
       }
+      const sizeObj = product.sizes.find((s) => s.size === item.size);
+      if (!sizeObj || !sizeObj.active || sizeObj.stock <= 0) {
+        changed = true;
+        newNotices.push(
+          `${product.name} (talla ${item.size}) ya no tiene stock disponible y se retiró de tu bolsa.`
+        );
+        continue;
+      }
+      let nextQty = item.quantity;
+      if (nextQty > sizeObj.stock) {
+        changed = true;
+        nextQty = sizeObj.stock;
+        newNotices.push(
+          `Ajustamos ${product.name} (talla ${item.size}) a ${sizeObj.stock} ${
+            sizeObj.stock === 1 ? 'par disponible' : 'pares disponibles'
+          }.`
+        );
+      }
+      let nextPrice = item.unitPrice;
+      if (nextPrice !== product.price) {
+        changed = true;
+        nextPrice = product.price;
+        newNotices.push(
+          `El precio de ${product.name} se actualizó de ${formatCOP(
+            item.unitPrice
+          )} a ${formatCOP(product.price)}.`
+        );
+      }
+      nextCart.push({
+        ...item,
+        name: product.name,
+        brand: product.brand,
+        image: getPrimaryImage(product),
+        quantity: nextQty,
+        unitPrice: nextPrice,
+      });
+    }
 
-      if (newNotices.length > 0) {
-        setCartNotices((old) => [...newNotices, ...old].slice(0, 6));
-      }
-      return changed ? nextCart : prevCart;
-    });
+    if (changed) {
+      cartRef.current = nextCart;
+      setCart(nextCart);
+    }
+    if (newNotices.length > 0) {
+      setCartNotices((old) => [...newNotices, ...old].slice(0, 6));
+    }
   }, []);
 
-  // Fetch initial catalog & settings
+  // Fetch initial catalog, categories & settings
   useEffect(() => {
     let active = true;
     Promise.all([
       fetch('/api/products').then((r) => r.json()),
       fetch('/api/settings').then((r) => r.json()),
+      fetch('/api/categories').then((r) => r.json()),
     ])
-      .then(([prodData, settData]) => {
+      .then(([prodData, settData, catData]) => {
         if (!active) return;
         const list = Array.isArray(prodData.products) ? (prodData.products as Product[]) : [];
         setPublicProducts(list);
         reconcileCartWithProducts(list);
         if (settData.settings) setSettings(settData.settings as StoreSettings);
+        if (Array.isArray(catData.categories)) setCategories(catData.categories as Category[]);
         if (prodData.meta) setMeta(prodData.meta as BackendMeta);
       })
       .catch(() => {
@@ -209,6 +284,67 @@ export default function App() {
       active = false;
     };
   }, [reconcileCartWithProducts]);
+
+  // Keep document title synchronized with store name
+  useEffect(() => {
+    document.title = `${settings.storeName} — Catálogo y Pedidos en Tiempo Real`;
+  }, [settings.storeName]);
+
+  // Restore saved admin session across page refreshes
+  useEffect(() => {
+    const savedToken = loadSavedAdminToken();
+    if (!savedToken) {
+      setRestoringAdmin(false);
+      return;
+    }
+
+    let active = true;
+    fetch('/api/admin/me', {
+      headers: { Authorization: `Bearer ${savedToken}` },
+    })
+      .then(async (res) => {
+        if (!active) return;
+        if (res.status === 401) {
+          saveAdminToken(null);
+          return;
+        }
+        if (!res.ok) return;
+        const meData = await res.json();
+        if (!meData.user) {
+          saveAdminToken(null);
+          return;
+        }
+        setAdminToken(savedToken);
+        setAdminUser(meData.user as AdminUser);
+        if (meData.meta) setMeta(meData.meta as BackendMeta);
+
+        if (wsRef.current?.readyState === WebSocket.OPEN) {
+          wsRef.current.send(JSON.stringify({ type: 'auth', token: savedToken }));
+        }
+
+        const [prodRes, ordRes] = await Promise.all([
+          fetch('/api/admin/products', { headers: { Authorization: `Bearer ${savedToken}` } }),
+          fetch('/api/admin/orders', { headers: { Authorization: `Bearer ${savedToken}` } }),
+        ]);
+        if (!active) return;
+        if (prodRes.ok) {
+          const prodData = await prodRes.json();
+          if (Array.isArray(prodData.products)) setAdminProducts(prodData.products as Product[]);
+        }
+        if (ordRes.ok) {
+          const ordData = await ordRes.json();
+          if (Array.isArray(ordData.orders)) setOrders(ordData.orders as Order[]);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setRestoringAdmin(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Keep cart synced in real time whenever publicProducts updates (RF-18)
   useEffect(() => {
@@ -245,13 +381,26 @@ export default function App() {
             const payload = msg.data as {
               products?: Product[];
               settings?: StoreSettings;
+              categories?: Category[];
               meta?: BackendMeta;
             };
             if (Array.isArray(payload.products)) {
               setPublicProducts(payload.products);
             }
+            if (Array.isArray(payload.categories)) {
+              setCategories(payload.categories);
+            }
             if (payload.settings) setSettings(payload.settings);
             if (payload.meta) setMeta(payload.meta);
+          } else if (msg.event === 'category:created') {
+            const created = msg.data as Category;
+            setCategories((prev) => {
+              if (prev.some((c) => c.id === created.id)) return prev;
+              return [...prev, created].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+            });
+          } else if (msg.event === 'category:deleted') {
+            const { id } = msg.data as { id: string };
+            setCategories((prev) => prev.filter((c) => c.id !== id));
           } else if (msg.event === 'admin:init') {
             const payload = msg.data as { products?: Product[]; orders?: Order[] };
             if (Array.isArray(payload.products)) setAdminProducts(payload.products);
@@ -266,16 +415,20 @@ export default function App() {
                   : [updated, ...prev];
               });
             }
-            setAdminProducts((prev) => {
-              if (prev.length === 0) return prev;
-              const exists = prev.some((p) => p.id === updated.id);
-              return exists
-                ? prev.map((p) => (p.id === updated.id ? updated : p))
-                : [updated, ...prev];
-            });
+            if (adminTokenRef.current) {
+              setAdminProducts((prev) => {
+                const exists = prev.some((p) => p.id === updated.id);
+                return exists
+                  ? prev.map((p) => (p.id === updated.id ? updated : p))
+                  : [updated, ...prev];
+              });
+            }
           } else if (msg.event === 'product:deleted') {
             const { id } = msg.data as { id: string };
             setPublicProducts((prev) => prev.filter((p) => p.id !== id));
+          } else if (msg.event === 'admin:product:deleted') {
+            const { id } = msg.data as { id: string };
+            setAdminProducts((prev) => prev.filter((p) => p.id !== id));
           } else if (msg.event === 'settings:updated') {
             setSettings(msg.data as StoreSettings);
           } else if (msg.event === 'order:created') {
@@ -324,7 +477,7 @@ export default function App() {
   useEffect(() => {
     if (!supabaseBrowserClient) return;
     const channel = supabaseBrowserClient
-      .channel('vertice-live-sync')
+      .channel('terliches-live-sync')
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'products' },
@@ -476,7 +629,15 @@ export default function App() {
           if (item.productId !== productId || item.size !== size) return item;
           const nextQty = item.quantity + delta;
           if (nextQty <= 0) return null;
-          return { ...item, quantity: Math.min(nextQty, maxStock || nextQty) };
+          if (delta > 0 && maxStock <= 0) {
+            showToast(`La talla ${size} ya no tiene stock disponible.`);
+            return item;
+          }
+          if (delta > 0 && nextQty > maxStock) {
+            showToast(`Solo hay ${maxStock} disponibles en talla ${size}.`);
+            return { ...item, quantity: maxStock };
+          }
+          return { ...item, quantity: Math.min(nextQty, maxStock > 0 ? maxStock : item.quantity) };
         })
         .filter((x): x is CartItem => x !== null)
     );
@@ -507,9 +668,11 @@ export default function App() {
     user: AdminUser,
     backendMeta: BackendMeta
   ) => {
+    saveAdminToken(token);
     setAdminToken(token);
     setAdminUser(user);
     setMeta(backendMeta);
+    setRestoringAdmin(false);
 
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: 'auth', token }));
@@ -529,6 +692,18 @@ export default function App() {
     }
   };
 
+  const clearAdminSession = useCallback(() => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: 'logout' }));
+    }
+    saveAdminToken(null);
+    setAdminToken(null);
+    setAdminUser(null);
+    setAdminProducts([]);
+    setOrders([]);
+    setUnreadOrdersCount(0);
+  }, []);
+
   const handleAdminLogout = () => {
     if (adminToken) {
       void fetch('/api/admin/logout', {
@@ -536,35 +711,46 @@ export default function App() {
         headers: { Authorization: `Bearer ${adminToken}` },
       });
     }
-    if (wsRef.current?.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ type: 'logout' }));
-    }
-    setAdminToken(null);
-    setAdminUser(null);
-    setAdminProducts([]);
-    setOrders([]);
-    setUnreadOrdersCount(0);
-    setView('store');
+    clearAdminSession();
+    navigate('store');
   };
+
+  const handleSessionExpired = useCallback(() => {
+    clearAdminSession();
+    navigate('admin');
+    showToast('Tu sesión expiró. Inicia sesión nuevamente.');
+  }, [clearAdminSession, navigate, showToast]);
+
+  const isFullscreenAdmin = view === 'admin' && Boolean(adminToken && adminUser && !restoringAdmin);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F8F6] text-[#141414]">
-      <Header
-        view={view}
-        cartCount={cartCount}
-        storeName={settings.storeName}
-        onNavigate={setView}
-        onSelectCategory={setSelectedCategory}
-        onOpenCart={() => setCartOpen(true)}
-      />
+      {!isFullscreenAdmin && (
+        <Header
+          view={view}
+          cartCount={cartCount}
+          storeName={settings.storeName}
+          categories={categories}
+          onNavigate={navigate}
+          onSelectCategory={setSelectedCategory}
+          onOpenCart={() => setCartOpen(true)}
+        />
+      )}
 
       <main className="flex-1">
-        {view === 'admin' ? (
-          adminToken && adminUser ? (
+        {view === 'invoice' && invoiceRouteToken ? (
+          <InvoicePage token={invoiceRouteToken} onGoHome={() => navigate('store')} />
+        ) : view === 'admin' ? (
+          restoringAdmin ? (
+            <div className="max-w-md mx-auto py-24 px-6 text-center text-sm text-[#61615C]">
+              Restaurando sesión segura...
+            </div>
+          ) : adminToken && adminUser ? (
             <AdminDashboard
               token={adminToken}
               user={adminUser}
               meta={meta}
+              categories={categories}
               products={adminProducts}
               orders={orders}
               settings={settings}
@@ -572,10 +758,14 @@ export default function App() {
               soundEnabled={soundEnabled}
               onToggleSound={() => setSoundEnabled((s) => !s)}
               onClearUnreadOrders={() => setUnreadOrdersCount(0)}
+              onCategoriesChange={setCategories}
               onProductsChange={setAdminProducts}
               onOrdersChange={setOrders}
               onSettingsChange={setSettings}
+              onUserChange={setAdminUser}
+              onGoStore={() => navigate('store')}
               onLogout={handleAdminLogout}
+              onSessionExpired={handleSessionExpired}
               onNotify={showToast}
             />
           ) : (
@@ -620,7 +810,7 @@ export default function App() {
                   <div className="w-full h-full min-h-[300px] lg:min-h-[430px] rounded-xl overflow-hidden bg-[#EFEFED]">
                     <SafeImage
                       src={HERO_IMAGE}
-                      alt="Colección principal Vértice Tenis"
+                      alt={`Colección principal ${settings.storeName}`}
                       className="w-full h-full object-cover"
                       containerClassName="w-full h-full"
                     />
@@ -647,23 +837,25 @@ export default function App() {
                     </p>
                   </div>
 
-                  {/* Category Segmented Tabs */}
-                  <div className="flex items-center gap-1 p-1 bg-[#EAEAE5] rounded-md overflow-x-auto max-w-full">
-                    {(['Todas', ...CATEGORIES] as const).map((cat) => (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setSelectedCategory(cat)}
-                        className={`px-3 py-1.5 text-xs font-medium rounded whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                          selectedCategory === cat
-                            ? 'bg-white text-[#141414] shadow-xs'
-                            : 'text-[#52524E] hover:text-[#141414]'
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    ))}
-                  </div>
+                  {/* Category Segmented Tabs (dynamic from admin categories) */}
+                  {categories.length > 0 && (
+                    <div className="flex items-center gap-1 p-1 bg-[#EAEAE5] rounded-md overflow-x-auto max-w-full">
+                      {['Todas', ...categories.map((c) => c.name)].map((cat) => (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => setSelectedCategory(cat)}
+                          className={`px-3 py-1.5 text-xs font-medium rounded whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                            selectedCategory === cat
+                              ? 'bg-white text-[#141414] shadow-xs'
+                              : 'text-[#52524E] hover:text-[#141414]'
+                          }`}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Search & Filters Toolbar */}
@@ -777,6 +969,15 @@ export default function App() {
                   <div className="py-16 text-center text-sm text-[#8C2D25]">
                     {loadError}
                   </div>
+                ) : publicProducts.length === 0 ? (
+                  <div className="py-20 text-center border border-[#E5E5E1] rounded-xl bg-white">
+                    <p className="text-base font-semibold text-[#141414]">
+                      Aún no hay modelos publicados
+                    </p>
+                    <p className="mt-1 text-sm text-[#61615C]">
+                      Agrega tus primeros tenis desde el panel de administración para mostrarlos aquí.
+                    </p>
+                  </div>
                 ) : filteredProducts.length === 0 ? (
                   <div className="py-20 text-center border border-[#E5E5E1] rounded-xl bg-white">
                     <p className="text-base font-semibold text-[#141414]">
@@ -812,34 +1013,36 @@ export default function App() {
       </main>
 
       {/* Clean Minimal Footer */}
-      <footer className="border-t border-[#E5E5E1] bg-white">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#61615C]">
-          <div>
-            <span className="font-semibold text-[#141414]">{settings.storeName}</span>
-            <span className="mx-2" aria-hidden="true">·</span>
-            <span>Pedidos por WhatsApp y pago contraentrega o transferencia</span>
+      {!isFullscreenAdmin && (
+        <footer className="no-print border-t border-[#E5E5E1] bg-white">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#61615C]">
+            <div>
+              <span className="font-semibold text-[#141414]">{settings.storeName}</span>
+              <span className="mx-2" aria-hidden="true">·</span>
+              <span>Pedidos por WhatsApp y pago contraentrega o transferencia</span>
+            </div>
+            <div className="flex items-center gap-5">
+              <button
+                type="button"
+                onClick={() => {
+                  navigate('store');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="hover:text-[#141414] cursor-pointer"
+              >
+                Tienda
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('admin')}
+                className="hover:text-[#141414] cursor-pointer"
+              >
+                Panel Admin
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-5">
-            <button
-              type="button"
-              onClick={() => {
-                setView('store');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="hover:text-[#141414] cursor-pointer"
-            >
-              Tienda
-            </button>
-            <button
-              type="button"
-              onClick={() => setView('admin')}
-              className="hover:text-[#141414] cursor-pointer"
-            >
-              Panel Admin
-            </button>
-          </div>
-        </div>
-      </footer>
+        </footer>
+      )}
 
       {/* Product Detail Modal (RF-03) */}
       <ProductDetailModal

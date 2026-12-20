@@ -1,10 +1,9 @@
 import { ChangeEvent, FormEvent, useRef, useState } from 'react';
 import { AlertCircle, Star, Trash2, Upload, X } from 'lucide-react';
 import {
-  CATEGORIES,
   STANDARD_SIZES,
+  type Category,
   type Product,
-  type ProductCategory,
   type ProductImage,
   type ProductSize,
 } from '../types/store';
@@ -12,9 +11,12 @@ import { SafeImage } from './SafeImage';
 
 interface ProductEditorModalProps {
   product: Product | null; // null => creating new product
+  categories: Category[];
   token: string;
+  onCategoryCreated: (category: Category) => void;
   onClose: () => void;
   onSaved: (product: Product, isNew: boolean) => void;
+  onSessionExpired?: () => void;
 }
 
 function buildInitialSizes(existing?: ProductSize[]): ProductSize[] {
@@ -27,18 +29,29 @@ function buildInitialSizes(existing?: ProductSize[]): ProductSize[] {
 
 export function ProductEditorModal({
   product,
+  categories,
   token,
+  onCategoryCreated,
   onClose,
   onSaved,
+  onSessionExpired,
 }: ProductEditorModalProps) {
   const isEditing = Boolean(product);
   const [name, setName] = useState(product?.name || '');
   const [brand, setBrand] = useState(product?.brand || '');
-  const [category, setCategory] = useState<ProductCategory>(product?.category || 'Running');
+  const [category, setCategory] = useState<string>(product?.category || categories[0]?.name || '');
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [creatingCategory, setCreatingCategory] = useState(false);
   const [description, setDescription] = useState(product?.description || '');
   const [price, setPrice] = useState(product ? String(product.price) : '');
   const [compareAtPrice, setCompareAtPrice] = useState(
     product?.compareAtPrice ? String(product.compareAtPrice) : ''
+  );
+  const [costPrice, setCostPrice] = useState(
+    product ? String(product.costPrice ?? 0) : '0'
+  );
+  const [minStock, setMinStock] = useState(
+    product ? String(product.minStock ?? 2) : '2'
   );
   const [active, setActive] = useState(product ? product.active : true);
   const [images, setImages] = useState<ProductImage[]>(product?.images || []);
@@ -77,6 +90,10 @@ export function ProductEditorModal({
       body: JSON.stringify({ dataUrl }),
     });
     const data = await res.json();
+    if (res.status === 401) {
+      onSessionExpired?.();
+      throw new Error('Tu sesión expiró. Inicia sesión nuevamente.');
+    }
     if (!res.ok || !data.url) {
       throw new Error(data.error || 'Error subiendo la imagen.');
     }
@@ -168,9 +185,51 @@ export function ProductEditorModal({
     );
   };
 
+  const handleCreateInlineCategory = async () => {
+    const trimmed = newCategoryName.trim();
+    if (trimmed.length < 2) {
+      setError('Escribe un nombre de categoría (mínimo 2 caracteres).');
+      return;
+    }
+    setError('');
+    setCreatingCategory(true);
+    try {
+      const res = await fetch('/api/admin/categories', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name: trimmed }),
+      });
+      if (res.status === 401) {
+        onSessionExpired?.();
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok || !data.category) {
+        setError(data.error || 'No se pudo crear la categoría.');
+        return;
+      }
+      const created = data.category as Category;
+      onCategoryCreated(created);
+      setCategory(created.name);
+      setNewCategoryName('');
+    } catch {
+      setError('Error de conexión al crear la categoría.');
+    } finally {
+      setCreatingCategory(false);
+    }
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
+
+    if (!category.trim()) {
+      setError('Selecciona o crea una categoría para este producto.');
+      return;
+    }
 
     const parsedPrice = Number(price);
     const parsedCompare = compareAtPrice.trim() ? Number(compareAtPrice) : null;
@@ -181,6 +240,10 @@ export function ProductEditorModal({
     }
     if (parsedCompare !== null && (!Number.isFinite(parsedCompare) || parsedCompare < 1000)) {
       setError('El precio tachado de oferta no es válido.');
+      return;
+    }
+    if (parsedCompare !== null && parsedCompare <= parsedPrice) {
+      setError('El precio tachado de oferta debe ser mayor al precio actual.');
       return;
     }
 
@@ -207,12 +270,19 @@ export function ProductEditorModal({
           description: description.trim(),
           price: Math.round(parsedPrice),
           compareAtPrice: parsedCompare !== null ? Math.round(parsedCompare) : null,
+          costPrice: Math.max(0, Math.round(Number(costPrice) || 0)),
+          minStock: Math.max(0, Math.round(Number(minStock) || 0)),
           images,
           sizes: activeSizesPayload,
           active,
         }),
       });
       const data = await res.json();
+      if (res.status === 401) {
+        onSessionExpired?.();
+        setError('Tu sesión expiró. Inicia sesión nuevamente.');
+        return;
+      }
       if (!res.ok || !data.product) {
         setError(data.error || 'No se pudo guardar el producto.');
         return;
@@ -251,7 +321,7 @@ export function ProductEditorModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+        <form id="product-editor-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
           {error && (
             <div className="p-3 rounded-md bg-[#FDECEA] border border-[#F3C6C1] text-xs text-[#8C2D25] flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -270,7 +340,7 @@ export function ProductEditorModal({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Ej. AeroStride Carbon"
+                placeholder="Ej. Nombre del modelo"
                 className="w-full h-10 px-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
               />
             </div>
@@ -284,26 +354,54 @@ export function ProductEditorModal({
                 required
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
-                placeholder="Ej. Kinetix, Monza"
+                placeholder="Ej. Marca del fabricante"
                 className="w-full h-10 px-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
+            <div className="space-y-2">
+              <label className="block text-xs font-medium text-[#3A3A36]">
                 Categoría
               </label>
               <select
                 value={category}
-                onChange={(e) => setCategory(e.target.value as ProductCategory)}
+                required
+                onChange={(e) => setCategory(e.target.value)}
                 className="w-full h-10 px-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
               >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
+                <option value="">Selecciona una categoría...</option>
+                {category && !categories.some((c) => c.name === category) && (
+                  <option value={category}>{category}</option>
+                )}
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.name}>
+                    {cat.name}
                   </option>
                 ))}
               </select>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={newCategoryName}
+                  onChange={(e) => setNewCategoryName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      void handleCreateInlineCategory();
+                    }
+                  }}
+                  placeholder="Crear nueva categoría..."
+                  className="flex-1 h-8 px-2.5 text-xs bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+                />
+                <button
+                  type="button"
+                  disabled={creatingCategory}
+                  onClick={() => void handleCreateInlineCategory()}
+                  className="h-8 px-3 text-xs font-medium border border-[#D4D4CE] rounded-md hover:border-[#141414] disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                >
+                  {creatingCategory ? 'Creando...' : '+ Crear'}
+                </button>
+              </div>
             </div>
 
             <div className="flex items-end pb-1.5">
@@ -319,11 +417,11 @@ export function ProductEditorModal({
             </div>
           </div>
 
-          {/* Pricing (RF-13) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#E5E5E1]">
+          {/* Pricing & Cost (RF-13 + Gross Margin + Min Stock Alerts) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-[#E5E5E1]">
             <div>
               <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
-                Precio actual (COP)
+                Precio venta (COP)
               </label>
               <input
                 type="number"
@@ -339,7 +437,7 @@ export function ProductEditorModal({
 
             <div>
               <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
-                Precio tachado / oferta (opcional)
+                Precio oferta (opc.)
               </label>
               <input
                 type="number"
@@ -348,6 +446,36 @@ export function ProductEditorModal({
                 value={compareAtPrice}
                 onChange={(e) => setCompareAtPrice(e.target.value)}
                 placeholder="429900"
+                className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
+                Precio costo (COP)
+              </label>
+              <input
+                type="number"
+                min={0}
+                step={100}
+                value={costPrice}
+                onChange={(e) => setCostPrice(e.target.value)}
+                placeholder="0"
+                className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#3A3A36] mb-1.5">
+                Stock mínimo (alerta)
+              </label>
+              <input
+                type="number"
+                min={0}
+                step={1}
+                value={minStock}
+                onChange={(e) => setMinStock(e.target.value)}
+                placeholder="2"
                 className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
               />
             </div>
@@ -528,12 +656,9 @@ export function ProductEditorModal({
             Cancelar
           </button>
           <button
-            type="button"
+            type="submit"
+            form="product-editor-form"
             disabled={saving}
-            onClick={(e) => {
-              const form = (e.currentTarget.closest('[role="dialog"]')?.querySelector('form') as HTMLFormElement | null);
-              form?.requestSubmit();
-            }}
             className="h-10 px-5 text-xs font-semibold bg-[#141414] text-white rounded-md hover:bg-[#2A2A28] disabled:opacity-60 cursor-pointer"
           >
             {saving ? 'Guardando...' : isEditing ? 'Guardar cambios' : 'Publicar tenis'}

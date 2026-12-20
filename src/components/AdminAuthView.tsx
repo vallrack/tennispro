@@ -15,7 +15,9 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
     realtimeEnabled: true,
   });
 
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -24,7 +26,12 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
   useEffect(() => {
     let active = true;
     fetch('/api/admin/auth-status')
-      .then((res) => res.json())
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error('HTTP error');
+        }
+        return res.json();
+      })
       .then((data) => {
         if (!active) return;
         setNeedsSetup(Boolean(data.needsSetup));
@@ -54,10 +61,18 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
     setSubmitting(true);
     try {
       const endpoint = needsSetup ? '/api/admin/setup' : '/api/admin/login';
+      const payload = needsSetup
+        ? {
+            name: name.trim() || 'Super Admin',
+            email: email.trim(),
+            password,
+            phone: phone.trim(),
+          }
+        : { email: email.trim(), password };
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), password }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok || !data.token || !data.user) {
@@ -104,6 +119,26 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
         )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          {needsSetup && (
+            <div>
+              <label
+                htmlFor="admin-name"
+                className="block text-xs font-medium text-[#3A3A36] mb-1.5"
+              >
+                Nombre visible (opcional)
+              </label>
+              <input
+                id="admin-name"
+                type="text"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Ej. Super Admin"
+                className="w-full h-10 px-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+              />
+            </div>
+          )}
+
           <div>
             <label
               htmlFor="admin-email"
@@ -122,6 +157,26 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
               className="w-full h-10 px-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
             />
           </div>
+
+          {needsSetup && (
+            <div>
+              <label
+                htmlFor="admin-phone"
+                className="block text-xs font-medium text-[#3A3A36] mb-1.5"
+              >
+                Número de celular (opcional)
+              </label>
+              <input
+                id="admin-phone"
+                type="tel"
+                autoComplete="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="Ej. 573001234567"
+                className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+              />
+            </div>
+          )}
 
           <div>
             <label

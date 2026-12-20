@@ -1,11 +1,13 @@
 import { ShoppingBag } from 'lucide-react';
+import type { Category } from '../types/store';
 
-export type AppView = 'store' | 'admin';
+export type AppView = 'store' | 'admin' | 'invoice';
 
 interface HeaderProps {
   view: AppView;
   cartCount: number;
   storeName: string;
+  categories: Category[];
   onNavigate: (view: AppView) => void;
   onSelectCategory: (category: string) => void;
   onOpenCart: () => void;
@@ -15,6 +17,7 @@ export function Header({
   view,
   cartCount,
   storeName,
+  categories,
   onNavigate,
   onSelectCategory,
   onOpenCart,
@@ -28,7 +31,7 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F8F8F6]/95 backdrop-blur-sm border-b border-[#E5E5E1]">
+    <header className="no-print sticky top-0 z-40 bg-[#F8F8F6]/95 backdrop-blur-sm border-b border-[#E5E5E1]">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single-line wordmark */}
         <button
@@ -54,20 +57,16 @@ export function Header({
           >
             Catálogo
           </button>
-          <button
-            type="button"
-            onClick={() => jumpToCatalog('Running')}
-            className="whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] hover:underline underline-offset-4 cursor-pointer"
-          >
-            Running
-          </button>
-          <button
-            type="button"
-            onClick={() => jumpToCatalog('Casuales')}
-            className="whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] hover:underline underline-offset-4 cursor-pointer"
-          >
-            Casuales
-          </button>
+          {categories.slice(0, 3).map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => jumpToCatalog(cat.name)}
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] hover:underline underline-offset-4 cursor-pointer"
+            >
+              {cat.name}
+            </button>
+          ))}
           <button
             type="button"
             onClick={() => onNavigate('admin')}

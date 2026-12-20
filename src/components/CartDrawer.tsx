@@ -2,7 +2,9 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   MessageCircle,
   Minus,
@@ -12,8 +14,11 @@ import {
   X,
 } from 'lucide-react';
 import {
+  buildOrderWhatsAppMessage,
   buildStoreWhatsAppUrl,
   formatCOP,
+  formatWhatsAppDisplay,
+  isValidWhatsAppNumber,
   type CartItem,
   type CartValidationIssue,
   type Order,
@@ -65,6 +70,8 @@ export function CartDrawer({
   const [formError, setFormError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
   const [whatsappUrl, setWhatsappUrl] = useState('');
+  const [targetWhatsApp, setTargetWhatsApp] = useState('');
+  const [copiedMessage, setCopiedMessage] = useState(false);
   const waLinkRef = useRef<HTMLAnchorElement | null>(null);
 
   useEffect(() => {
@@ -72,6 +79,8 @@ export function CartDrawer({
       setStep('cart');
       setConfirmedOrder(null);
       setWhatsappUrl('');
+      setTargetWhatsApp('');
+      setCopiedMessage(false);
     }
     if (open && items.length === 0 && step === 'checkout') {
       setStep('cart');
@@ -162,23 +171,25 @@ export function CartDrawer({
       }
 
       const order = data.order as Order;
-      const wa = buildStoreWhatsAppUrl(
-        order,
-        data.storeWhatsAppNumber || settings.whatsappNumber
-      );
+      const storePhone = String(data.storeWhatsAppNumber || settings.whatsappNumber);
+      const wa = buildStoreWhatsAppUrl(order, storePhone, settings.storeName);
 
       setConfirmedOrder(order);
+      setTargetWhatsApp(storePhone);
       setWhatsappUrl(wa);
+      setCopiedMessage(false);
       onClearCart();
       setStep('success');
 
       // Reset customer fields for future orders
       setNotes('');
 
-      // Automatically open WhatsApp via anchor element (RF-09)
-      setTimeout(() => {
-        waLinkRef.current?.click();
-      }, 250);
+      // Automatically open WhatsApp via anchor element (RF-09) only when configured
+      if (wa) {
+        setTimeout(() => {
+          waLinkRef.current?.click();
+        }, 250);
+      }
     } catch {
       setFormError('Error de conexión al registrar tu pedido.');
     } finally {
@@ -518,8 +529,22 @@ export function CartDrawer({
               </div>
 
               <div className="pt-3 border-t border-[#E5E5E1] text-xs text-[#61615C]">
-                Al presionar «Hacer pedido» registramos tu orden en el sistema con número
-                único y abrimos WhatsApp con el resumen listo para enviar.
+                {isValidWhatsAppNumber(settings.whatsappNumber) ? (
+                  <>
+                    No necesitas crear cuenta ni iniciar sesión. Al presionar «Hacer pedido»
+                    registramos tu orden con número único y la vinculamos directo al WhatsApp{' '}
+                    <span className="font-mono text-[#141414]">
+                      {formatWhatsAppDisplay(settings.whatsappNumber)}
+                    </span>
+                    .
+                  </>
+                ) : (
+                  <>
+                    No necesitas crear cuenta ni iniciar sesión. Al presionar «Hacer pedido»
+                    registramos tu orden con número único para que puedas copiar y compartir el
+                    resumen con la tienda.
+                  </>
+                )}
               </div>
             </form>
           )}
@@ -562,17 +587,62 @@ export function CartDrawer({
                 </div>
               </div>
 
-              <a
-                ref={waLinkRef}
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full h-12 px-5 bg-[#15693A] hover:bg-[#11552F] text-white rounded-md text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>Enviar pedido por WhatsApp</span>
-                <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-              </a>
+              {whatsappUrl ? (
+                <a
+                  ref={waLinkRef}
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full h-12 px-5 bg-[#15693A] hover:bg-[#11552F] text-white rounded-md text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Enviar pedido por WhatsApp</span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                </a>
+              ) : (
+                <div className="p-3 rounded-md bg-[#FFF8EB] border border-[#F1DFBA] text-xs text-[#7C4B00]">
+                  La tienda aún no ha configurado su número de WhatsApp. Tu pedido ya quedó
+                  guardado y puedes copiar el resumen aquí abajo.
+                </div>
+              )}
+
+              <div className="flex flex-col items-center gap-2 text-center">
+                {whatsappUrl && targetWhatsApp && (
+                  <p className="text-xs text-[#61615C]">
+                    Destino:{' '}
+                    <span className="font-mono text-[#141414]">
+                      {formatWhatsAppDisplay(targetWhatsApp)}
+                    </span>
+                    . Si no se abrió automáticamente, pulsa el botón verde.
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const text = buildOrderWhatsAppMessage(confirmedOrder, settings.storeName);
+                    navigator.clipboard
+                      ?.writeText(text)
+                      .then(() => {
+                        setCopiedMessage(true);
+                        window.setTimeout(() => setCopiedMessage(false), 2500);
+                      })
+                      .catch(() => undefined);
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52524E] hover:text-[#141414] cursor-pointer"
+                >
+                  {copiedMessage ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#15693A]" />
+                      <span className="text-[#15693A]">Mensaje copiado</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copiar mensaje del pedido</span>
+                    </>
+                  )}
+                </button>
+              </div>
 
               <button
                 type="button"
