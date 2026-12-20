@@ -194,6 +194,7 @@ export function AdminDashboard({
   const [voidReason, setVoidReason] = useState('');
   const [voidRestoreStock, setVoidRestoreStock] = useState(true);
   const [voiding, setVoiding] = useState(false);
+  const voidBackdropMouseDownRef = useRef(false);
 
   const authHeaders = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
 
@@ -1088,7 +1089,15 @@ export function AdminDashboard({
       {voidTarget && (
         <div
           className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-          onClick={() => setVoidTarget(null)}
+          onMouseDown={(e) => {
+            voidBackdropMouseDownRef.current = e.target === e.currentTarget;
+          }}
+          onClick={(e) => {
+            if (voidBackdropMouseDownRef.current && e.target === e.currentTarget) {
+              setVoidTarget(null);
+            }
+            voidBackdropMouseDownRef.current = false;
+          }}
         >
           <form
             onSubmit={handleConfirmVoid}

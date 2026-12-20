@@ -38,6 +38,7 @@ export function InvoiceModal({
   const [copiedText, setCopiedText] = useState(false);
   const waLinkRef = useRef<HTMLAnchorElement | null>(null);
   const autoSentOrderIdRef = useRef<string | null>(null);
+  const backdropMouseDownRef = useRef(false);
 
   useEffect(() => {
     setMode(initialMode);
@@ -103,7 +104,15 @@ export function InvoiceModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-0 sm:p-6 print-only-sheet"
-      onClick={onClose}
+      onMouseDown={(e) => {
+        backdropMouseDownRef.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        if (backdropMouseDownRef.current && e.target === e.currentTarget) {
+          onClose();
+        }
+        backdropMouseDownRef.current = false;
+      }}
       role="dialog"
       aria-modal="true"
       aria-label={`Factura ${order.invoiceNumber || order.orderNumber}`}

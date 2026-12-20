@@ -68,6 +68,7 @@ export function CartDrawer({
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
+  const backdropMouseDownRef = useRef(false);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
   const [whatsappUrl, setWhatsappUrl] = useState('');
   const [targetWhatsApp, setTargetWhatsApp] = useState('');
@@ -197,7 +198,15 @@ export function CartDrawer({
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-[2px]"
-      onClick={onClose}
+      onMouseDown={(e) => {
+        backdropMouseDownRef.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        if (backdropMouseDownRef.current && e.target === e.currentTarget) {
+          onClose();
+        }
+        backdropMouseDownRef.current = false;
+      }}
       role="dialog"
       aria-modal="true"
       aria-label="Bolsa de compras"
