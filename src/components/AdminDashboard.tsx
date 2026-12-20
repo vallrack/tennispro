@@ -283,7 +283,8 @@ export function AdminDashboard({
       (p) =>
         p.name.toLowerCase().includes(q) ||
         p.brand.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q)
+        p.category.toLowerCase().includes(q) ||
+        (p.colors || []).some((c) => c.toLowerCase().includes(q))
     );
   }, [products, inventorySearch]);
 
@@ -852,7 +853,10 @@ export function AdminDashboard({
                                     </div>
                                     <div className="min-w-0">
                                       <p className="font-semibold text-[#F5EFE4] truncate">{p.name}</p>
-                                      <p className="text-[11px] text-[#B0A695]">{p.brand} · {p.category}</p>
+                                      <p className="text-[11px] text-[#B0A695]">
+                                        {p.brand} · {p.category}
+                                        {p.colors && p.colors.length > 0 ? ` · ${p.colors.join(', ')}` : ''}
+                                      </p>
                                     </div>
                                   </div>
                                 </td>

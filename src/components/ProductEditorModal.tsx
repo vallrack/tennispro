@@ -1,7 +1,9 @@
 import { ChangeEvent, FormEvent, useRef, useState } from 'react';
 import { AlertCircle, Star, Trash2, Upload, X } from 'lucide-react';
 import {
+  STANDARD_COLORS,
   STANDARD_SIZES,
+  getColorSwatch,
   type Category,
   type Product,
   type ProductImage,
@@ -54,6 +56,8 @@ export function ProductEditorModal({
     product ? String(product.minStock ?? 2) : '2'
   );
   const [active, setActive] = useState(product ? product.active : true);
+  const [colors, setColors] = useState<string[]>(product?.colors || []);
+  const [customColorInput, setCustomColorInput] = useState('');
   const [images, setImages] = useState<ProductImage[]>(product?.images || []);
   const [sizes, setSizes] = useState<ProductSize[]>(() => buildInitialSizes(product?.sizes));
   const [imageUrlInput, setImageUrlInput] = useState('');
@@ -173,6 +177,26 @@ export function ProductEditorModal({
     });
   };
 
+  const toggleColor = (colorName: string) => {
+    setColors((prev) => {
+      const exists = prev.some((c) => c.toLowerCase() === colorName.toLowerCase());
+      if (exists) {
+        return prev.filter((c) => c.toLowerCase() !== colorName.toLowerCase());
+      }
+      if (prev.length >= 12) return prev;
+      return [...prev, colorName];
+    });
+  };
+
+  const handleAddCustomColor = () => {
+    const trimmed = customColorInput.trim();
+    if (!trimmed) return;
+    if (!colors.some((c) => c.toLowerCase() === trimmed.toLowerCase()) && colors.length < 12) {
+      setColors((prev) => [...prev, trimmed]);
+    }
+    setCustomColorInput('');
+  };
+
   const toggleSizeActive = (size: string) => {
     setSizes((prev) =>
       prev.map((s) => (s.size === size ? { ...s, active: !s.active } : s))
@@ -273,6 +297,7 @@ export function ProductEditorModal({
           compareAtPrice: parsedCompare !== null ? Math.round(parsedCompare) : null,
           costPrice: Math.max(0, Math.round(Number(costPrice) || 0)),
           minStock: Math.max(0, Math.round(Number(minStock) || 0)),
+          colors,
           images,
           sizes: activeSizesPayload,
           active,
@@ -501,6 +526,80 @@ export function ProductEditorModal({
               placeholder="Materiales, ajuste, uso recomendado..."
               className="w-full p-3 text-sm bg-[#090908] border border-[#332B1E] text-[#F5EFE4] placeholder:text-[#6E6556] rounded-md focus:outline-none focus:border-[#D4A24C] resize-none"
             />
+          </div>
+
+          {/* Colors Classification */}
+          <div className="pt-4 border-t border-[#2A241A] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-[#F5EFE4]">Colores</h3>
+              <span className="text-[11px] text-[#B0A695]">
+                {colors.length > 0 ? `${colors.length} seleccionado(s)` : 'Opcional · clasifica por color'}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {STANDARD_COLORS.map((c) => {
+                const selected = colors.some((x) => x.toLowerCase() === c.name.toLowerCase());
+                return (
+                  <button
+                    key={c.name}
+                    type="button"
+                    onClick={() => toggleColor(c.name)}
+                    className={`h-8 px-2.5 rounded-full border text-xs font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                      selected
+                        ? 'border-[#D4A24C] bg-[#D4A24C]/20 text-[#F0CA7D] font-semibold'
+                        : 'border-[#332B1E] bg-[#090908] text-[#B0A695] hover:border-[#D4A24C]/60 hover:text-[#F5EFE4]'
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="w-3 h-3 rounded-full border border-white/25 shrink-0"
+                      style={{ background: c.hex }}
+                    />
+                    <span>{c.name}</span>
+                  </button>
+                );
+              })}
+              {colors
+                .filter((c) => !STANDARD_COLORS.some((sc) => sc.name.toLowerCase() === c.toLowerCase()))
+                .map((custom) => (
+                  <button
+                    key={custom}
+                    type="button"
+                    onClick={() => toggleColor(custom)}
+                    className="h-8 px-2.5 rounded-full border border-[#D4A24C] bg-[#D4A24C]/20 text-[#F0CA7D] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="w-3 h-3 rounded-full border border-white/25 shrink-0"
+                      style={{ background: getColorSwatch(custom) }}
+                    />
+                    <span>{custom}</span>
+                    <X className="w-3 h-3" />
+                  </button>
+                ))}
+            </div>
+            <div className="flex gap-2 max-w-sm">
+              <input
+                type="text"
+                value={customColorInput}
+                onChange={(e) => setCustomColorInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddCustomColor();
+                  }
+                }}
+                placeholder="Otro color (ej. Hueso, Titanio)..."
+                className="flex-1 h-9 px-3 text-xs bg-[#090908] border border-[#332B1E] text-[#F5EFE4] placeholder:text-[#6E6556] rounded-md focus:outline-none focus:border-[#D4A24C]"
+              />
+              <button
+                type="button"
+                onClick={handleAddCustomColor}
+                className="h-9 px-3 rounded-md border border-[#332B1E] bg-[#181612] hover:border-[#D4A24C] text-[#E5B865] text-xs font-semibold cursor-pointer"
+              >
+                + Color
+              </button>
+            </div>
           </div>
 
           {/* Image Management (RF-12) */}

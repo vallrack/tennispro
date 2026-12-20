@@ -187,6 +187,7 @@ interface DbProductRow {
   compare_at_price: number | null;
   cost_price?: number | null;
   min_stock?: number | null;
+  colors?: string[] | null;
   images: Product['images'];
   sizes: Product['sizes'];
   active: boolean;
@@ -246,6 +247,22 @@ function mapCategoryFromDb(row: DbCategoryRow): Category {
   };
 }
 
+function normalizeColors(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of raw) {
+    const trimmed = String(item || '').trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(trimmed);
+    if (result.length >= 12) break;
+  }
+  return result;
+}
+
 function mapProductFromDb(row: DbProductRow): Product {
   return {
     id: row.id,
@@ -257,6 +274,7 @@ function mapProductFromDb(row: DbProductRow): Product {
     compareAtPrice: row.compare_at_price !== null ? Number(row.compare_at_price) : null,
     costPrice: row.cost_price !== undefined && row.cost_price !== null ? Number(row.cost_price) : 0,
     minStock: row.min_stock !== undefined && row.min_stock !== null ? Number(row.min_stock) : 2,
+    colors: normalizeColors(row.colors),
     images: Array.isArray(row.images) ? row.images : [],
     sizes: Array.isArray(row.sizes) ? row.sizes : [],
     active: Boolean(row.active),
@@ -507,6 +525,7 @@ export interface ProductInput {
   compareAtPrice: number | null;
   costPrice?: number;
   minStock?: number;
+  colors?: string[];
   images: Product['images'];
   sizes: Product['sizes'];
   active: boolean;
@@ -516,6 +535,7 @@ export async function createProduct(input: ProductInput): Promise<Product> {
   const now = new Date().toISOString();
   const costPrice = Math.max(0, Math.round(input.costPrice ?? 0));
   const minStock = Math.max(0, Math.round(input.minStock ?? 2));
+  const colors = normalizeColors(input.colors);
   const normalizedImages =
     input.images.length > 0 && !input.images.some((i) => i.isPrimary)
       ? input.images.map((img, idx) => ({ ...img, isPrimary: idx === 0 }))
@@ -534,13 +554,37 @@ export async function createProduct(input: ProductInput): Promise<Product> {
       sizes: input.sizes,
       active: input.active,
     };
+    const extendedRow: Record<string, unknown> = {
+      ...baseRow,
+      cost_price: costPrice,
+      min_stock: minStock,
+      colors,
+    };
     let { data, error } = await supabaseAdmin
       .from('products')
-      .insert({ ...baseRow, cost_price: costPrice, min_stock: minStock })
+      .insert(extendedRow)
       .select()
       .single();
-    if (error && (isMissingRelationOrColumn(error.message, 'cost_price') || isMissingRelationOrColumn(error.message, 'min_stock'))) {
-      ({ data, error } = await supabaseAdmin.from('products').insert(baseRow).select().single());
+    if (
+      error &&
+      (isMissingRelationOrColumn(error.message, 'cost_price') ||
+        isMissingRelationOrColumn(error.message, 'min_stock') ||
+        isMissingRelationOrColumn(error.message, 'colors'))
+    ) {
+      if (isMissingRelationOrColumn(error.message, 'colors')) {
+        delete extendedRow.colors;
+      }
+      if (
+        isMissingRelationOrColumn(error.message, 'cost_price') ||
+        isMissingRelationOrColumn(error.message, 'min_stock')
+      ) {
+        delete extendedRow.cost_price;
+        delete extendedRow.min_stock;
+      }
+      ({ data, error } = await supabaseAdmin.from('products').insert(extendedRow).select().single());
+      if (error) {
+        ({ data, error } = await supabaseAdmin.from('products').insert(baseRow).select().single());
+      }
     }
     if (error) throw new Error(`Error creando producto: ${error.message}`);
     return mapProductFromDb(data as DbProductRow);
@@ -557,6 +601,7 @@ export async function createProduct(input: ProductInput): Promise<Product> {
       input.compareAtPrice !== null ? Math.round(input.compareAtPrice) : null,
     costPrice,
     minStock,
+    colors,
     images: normalizedImages,
     sizes: input.sizes,
     active: input.active,
@@ -591,6 +636,7 @@ export async function updateProduct(
     }
     if (input.costPrice !== undefined) patch.cost_price = Math.max(0, Math.round(input.costPrice));
     if (input.minStock !== undefined) patch.min_stock = Math.max(0, Math.round(input.minStock));
+    if (input.colors !== undefined) patch.colors = normalizeColors(input.colors);
     if (normalizedImages !== undefined) patch.images = normalizedImages;
     if (input.sizes !== undefined) patch.sizes = input.sizes;
     if (input.active !== undefined) patch.active = input.active;
@@ -601,9 +647,15 @@ export async function updateProduct(
       .eq('id', id)
       .select()
       .maybeSingle();
-    if (error && (isMissingRelationOrColumn(error.message, 'cost_price') || isMissingRelationOrColumn(error.message, 'min_stock'))) {
+    if (
+      error &&
+      (isMissingRelationOrColumn(error.message, 'cost_price') ||
+        isMissingRelationOrColumn(error.message, 'min_stock') ||
+        isMissingRelationOrColumn(error.message, 'colors'))
+    ) {
       delete patch.cost_price;
       delete patch.min_stock;
+      delete patch.colors;
       ({ data, error } = await supabaseAdmin.from('products').update(patch).eq('id', id).select().maybeSingle());
     }
     if (error) throw new Error(`Error actualizando producto: ${error.message}`);
@@ -628,6 +680,7 @@ export async function updateProduct(
       : {}),
     ...(input.costPrice !== undefined ? { costPrice: Math.max(0, Math.round(input.costPrice)) } : {}),
     ...(input.minStock !== undefined ? { minStock: Math.max(0, Math.round(input.minStock)) } : {}),
+    ...(input.colors !== undefined ? { colors: normalizeColors(input.colors) } : {}),
     ...(normalizedImages !== undefined ? { images: normalizedImages } : {}),
     ...(input.sizes !== undefined ? { sizes: input.sizes } : {}),
     ...(input.active !== undefined ? { active: input.active } : {}),

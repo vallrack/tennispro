@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   formatCOP,
+  getColorSwatch,
   getPrimaryImage,
   getProductStockLabel,
   type Product,
@@ -106,6 +107,29 @@ export function ProductCard({ product, index = 0, onOpenDetail, onAddToCart }: P
                 </span>
               )}
             </div>
+
+            {product.colors && product.colors.length > 0 && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                {product.colors.slice(0, 4).map((color) => (
+                  <span
+                    key={color}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#181612] border border-[#2A241A] text-[10px] text-[#C8BFA9]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
+                      style={{ background: getColorSwatch(color) }}
+                    />
+                    <span>{color}</span>
+                  </span>
+                ))}
+                {product.colors.length > 4 && (
+                  <span className="text-[10px] text-[#8A7F6E]">
+                    +{product.colors.length - 4}
+                  </span>
+                )}
+              </div>
+            )}
 
             {/* Size selector */}
             <div className="mt-3 flex flex-wrap gap-1.5">

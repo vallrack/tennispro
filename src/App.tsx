@@ -189,6 +189,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Todas');
   const [selectedBrand, setSelectedBrand] = useState('Todas');
+  const [selectedColorFilter, setSelectedColorFilter] = useState('Todos');
   const [selectedSizeFilter, setSelectedSizeFilter] = useState('Todas');
   const [priceRangeId, setPriceRangeId] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'recent' | 'price-asc' | 'price-desc'>('recent');
@@ -518,6 +519,16 @@ export default function App() {
     return ['Todas', ...brands];
   }, [publicProducts]);
 
+  const availableColors = useMemo(() => {
+    const colorsSet = new Set<string>();
+    for (const p of publicProducts) {
+      for (const c of p.colors || []) {
+        if (c.trim()) colorsSet.add(c.trim());
+      }
+    }
+    return ['Todos', ...Array.from(colorsSet).sort((a, b) => a.localeCompare(b, 'es'))];
+  }, [publicProducts]);
+
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const range = PRICE_RANGES.find((r) => r.id === priceRangeId) ?? PRICE_RANGES[0];
@@ -528,6 +539,12 @@ export default function App() {
       }
       if (selectedBrand !== 'Todas' && product.brand !== selectedBrand) {
         return false;
+      }
+      if (selectedColorFilter !== 'Todos') {
+        const hasColor = (product.colors || []).some(
+          (c) => c.toLowerCase() === selectedColorFilter.toLowerCase()
+        );
+        if (!hasColor) return false;
       }
       if (product.price < range.min || product.price > range.max) {
         return false;
@@ -540,7 +557,7 @@ export default function App() {
       }
       if (q) {
         const haystack =
-          `${product.name} ${product.brand} ${product.category} ${product.description}`.toLowerCase();
+          `${product.name} ${product.brand} ${product.category} ${(product.colors || []).join(' ')} ${product.description}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       return true;
@@ -554,6 +571,7 @@ export default function App() {
     searchQuery,
     selectedCategory,
     selectedBrand,
+    selectedColorFilter,
     selectedSizeFilter,
     priceRangeId,
     sortBy,
@@ -573,16 +591,18 @@ export default function App() {
     let count = 0;
     if (selectedCategory !== 'Todas') count += 1;
     if (selectedBrand !== 'Todas') count += 1;
+    if (selectedColorFilter !== 'Todos') count += 1;
     if (selectedSizeFilter !== 'Todas') count += 1;
     if (priceRangeId !== 'all') count += 1;
     if (searchQuery.trim()) count += 1;
     return count;
-  }, [selectedCategory, selectedBrand, selectedSizeFilter, priceRangeId, searchQuery]);
+  }, [selectedCategory, selectedBrand, selectedColorFilter, selectedSizeFilter, priceRangeId, searchQuery]);
 
   const resetFilters = () => {
     setSearchQuery('');
     setSelectedCategory('Todas');
     setSelectedBrand('Todas');
+    setSelectedColorFilter('Todos');
     setSelectedSizeFilter('Todas');
     setPriceRangeId('all');
   };
@@ -1030,6 +1050,21 @@ export default function App() {
                           </option>
                         ))}
                       </select>
+
+                      {availableColors.length > 1 && (
+                        <select
+                          aria-label="Filtrar por color"
+                          value={selectedColorFilter}
+                          onChange={(e) => setSelectedColorFilter(e.target.value)}
+                          className="h-10 px-3 text-xs font-medium text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] cursor-pointer"
+                        >
+                          {availableColors.map((color) => (
+                            <option key={color} value={color} className="bg-[#12110F]">
+                              {color === 'Todos' ? 'Color: Todos' : color}
+                            </option>
+                          ))}
+                        </select>
+                      )}
 
                       <select
                         aria-label="Filtrar por talla disponible"

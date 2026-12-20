@@ -161,6 +161,30 @@ export type ResetModuleKey = (typeof RESET_MODULES)[number];
 
 export const STANDARD_SIZES = ['36', '37', '38', '39', '40', '41', '42', '43', '44'] as const;
 
+export const STANDARD_COLORS = [
+  { name: 'Negro', hex: '#141414' },
+  { name: 'Blanco', hex: '#F5F5F0' },
+  { name: 'Dorado', hex: '#D4A24C' },
+  { name: 'Gris', hex: '#7A7A76' },
+  { name: 'Beige', hex: '#D6C6A8' },
+  { name: 'Café', hex: '#6B4423' },
+  { name: 'Azul', hex: '#2563EB' },
+  { name: 'Azul Oscuro', hex: '#1E3A5F' },
+  { name: 'Rojo', hex: '#DC2626' },
+  { name: 'Vinotinto', hex: '#7F1D1D' },
+  { name: 'Verde', hex: '#16A34A' },
+  { name: 'Rosa', hex: '#EC4899' },
+  { name: 'Naranja', hex: '#EA580C' },
+  { name: 'Morado', hex: '#7C3AED' },
+  { name: 'Multicolor', hex: 'linear-gradient(135deg,#D4A24C,#EC4899,#2563EB,#16A34A)' },
+] as const;
+
+export function getColorSwatch(colorName: string): string {
+  const normalized = colorName.trim().toLowerCase();
+  const match = STANDARD_COLORS.find((c) => c.name.toLowerCase() === normalized);
+  return match ? match.hex : '#B0A695';
+}
+
 export interface ProductImage {
   url: string;
   isPrimary: boolean;
@@ -182,6 +206,7 @@ export interface Product {
   compareAtPrice: number | null;
   costPrice: number;
   minStock: number;
+  colors?: string[];
   images: ProductImage[];
   sizes: ProductSize[];
   active: boolean;

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Minus, Plus, X } from 'lucide-react';
 import {
   formatCOP,
+  getColorSwatch,
   getPrimaryImage,
   getProductStockLabel,
   type Product,
@@ -174,6 +175,24 @@ export function ProductDetailModal({
               </span>
             )}
           </div>
+
+          {product.colors && product.colors.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-1.5">
+              {product.colors.map((color) => (
+                <span
+                  key={color}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#181612] border border-[#2A241A] text-[11px] font-medium text-[#EAE1D2]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
+                    style={{ background: getColorSwatch(color) }}
+                  />
+                  <span>{color}</span>
+                </span>
+              ))}
+            </div>
+          )}
 
           <p className="mt-4 text-sm leading-relaxed text-[#B0A695]">
             {product.description || 'Calzado seleccionado con disponibilidad actualizada en vivo.'}

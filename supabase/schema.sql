@@ -26,6 +26,7 @@ create table if not exists public.products (
   compare_at_price integer check (compare_at_price is null or compare_at_price >= 0),
   cost_price integer not null default 0 check (cost_price >= 0),
   min_stock integer not null default 2 check (min_stock >= 0),
+  colors jsonb not null default '[]'::jsonb,
   images jsonb not null default '[]'::jsonb,
   -- images: [{ "url": "...", "isPrimary": true }]
   sizes jsonb not null default '[]'::jsonb,
@@ -39,6 +40,7 @@ create table if not exists public.products (
 alter table public.products drop constraint if exists products_category_check;
 alter table public.products add column if not exists cost_price integer not null default 0;
 alter table public.products add column if not exists min_stock integer not null default 2;
+alter table public.products add column if not exists colors jsonb not null default '[]'::jsonb;
 
 -- 3. Secuencias legibles para pedidos (#ORD-1001, ...) y facturas (FAC-1001, ...)
 create sequence if not exists public.order_number_seq start 1001 increment 1;

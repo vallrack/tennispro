@@ -168,6 +168,7 @@ const productCreateSchema = z.object({
   compareAtPrice: z.number().finite().min(1000).max(100000000).nullable().optional().default(null),
   costPrice: z.number().finite().min(0).max(100000000).optional().default(0),
   minStock: z.number().int().min(0).max(9999).optional().default(2),
+  colors: z.array(z.string().trim().min(1).max(32)).max(12).optional().default([]),
   images: z.array(productImageSchema).max(10).default([]),
   sizes: z
     .array(productSizeSchema)
@@ -800,6 +801,7 @@ export function createApiApp(hooks: RealtimeHooks = {}): Express {
         compareAtPrice: parsed.data.compareAtPrice ?? null,
         costPrice: parsed.data.costPrice ?? 0,
         minStock: parsed.data.minStock ?? 2,
+        colors: parsed.data.colors ?? [],
         images: parsed.data.images,
         sizes: parsed.data.sizes,
         active: parsed.data.active,
