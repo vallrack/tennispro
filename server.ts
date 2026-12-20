@@ -161,7 +161,7 @@ async function bootstrap() {
   server.listen(PORT, '0.0.0.0', () => {
     const meta = getBackendMeta();
     console.log(
-      `[TerlichesOnlineStore] Servidor activo en http://localhost:${PORT} · Modo: ${meta.storageMode} (Supabase: ${meta.supabaseProjectRef})`
+      `[Terliches Online Store] Servidor activo en http://localhost:${PORT} · Modo: ${meta.storageMode} (Supabase: ${meta.supabaseProjectRef})`
     );
   });
 }

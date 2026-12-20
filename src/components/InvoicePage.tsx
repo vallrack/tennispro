@@ -43,7 +43,7 @@ export function InvoicePage({ token, onGoHome }: InvoicePageProps) {
 
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto py-24 px-6 text-center text-sm text-[#61615C]">
+      <div className="max-w-3xl mx-auto py-24 px-6 text-center text-sm text-[#B0A695]">
         Cargando factura...
       </div>
     );
@@ -52,14 +52,14 @@ export function InvoicePage({ token, onGoHome }: InvoicePageProps) {
   if (error || !invoice) {
     return (
       <div className="max-w-md mx-auto py-24 px-6 text-center space-y-4">
-        <p className="text-lg font-semibold text-[#141414]">Factura no disponible</p>
-        <p className="text-sm text-[#61615C]">
+        <p className="text-lg font-semibold text-[#F5EFE4]">Factura no disponible</p>
+        <p className="text-sm text-[#B0A695]">
           {error || 'El enlace de la factura no es válido o fue retirado.'}
         </p>
         <button
           type="button"
           onClick={onGoHome}
-          className="h-10 px-5 text-xs font-semibold bg-[#141414] text-white rounded-md hover:bg-[#2A2A28] cursor-pointer"
+          className="h-10 px-5 text-xs font-semibold gold-action rounded-md cursor-pointer"
         >
           Ir a la tienda
         </button>
@@ -86,7 +86,7 @@ export function InvoicePage({ token, onGoHome }: InvoicePageProps) {
         <button
           type="button"
           onClick={onGoHome}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52524E] hover:text-[#141414] cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B0A695] hover:text-[#E5B865] cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Volver a {invoice.storeName}</span>
@@ -94,7 +94,7 @@ export function InvoicePage({ token, onGoHome }: InvoicePageProps) {
         <button
           type="button"
           onClick={() => window.print()}
-          className="h-9 px-4 inline-flex items-center gap-1.5 text-xs font-semibold bg-[#141414] text-white rounded-md hover:bg-[#2A2A28] cursor-pointer"
+          className="h-9 px-4 inline-flex items-center gap-1.5 text-xs font-semibold gold-action rounded-md cursor-pointer"
         >
           <Printer className="w-3.5 h-3.5" />
           <span>Imprimir / Descargar PDF</span>
@@ -106,7 +106,7 @@ export function InvoicePage({ token, onGoHome }: InvoicePageProps) {
         <span className="font-mono">{invoice.invoiceNumber}</span>
       </div>
 
-      <div className="border border-[#E5E5E1] rounded-xl overflow-hidden shadow-xs print-only-sheet">
+      <div className="border border-[#D4A24C]/40 rounded-xl overflow-hidden shadow-xs print-only-sheet">
         <InvoiceSheet data={publicInvoiceToSheetData(invoice)} />
       </div>
     </div>

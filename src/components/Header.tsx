@@ -1,7 +1,9 @@
 import { ShoppingBag } from 'lucide-react';
-import type { Category } from '../types/store';
+import { BRAND_LOGO_URL, type Category } from '../types/store';
 
 export type AppView = 'store' | 'admin' | 'invoice';
+
+export { BRAND_LOGO_URL };
 
 interface HeaderProps {
   view: AppView;
@@ -31,29 +33,36 @@ export function Header({
   };
 
   return (
-    <header className="no-print sticky top-0 z-40 bg-[#F8F8F6]/95 backdrop-blur-sm border-b border-[#E5E5E1]">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line wordmark */}
+    <header className="no-print sticky top-0 z-40 bg-[#090908]/95 backdrop-blur-sm border-b border-[#2A241A]">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+        {/* Zone 1: Official logo emblem + wordmark */}
         <button
           type="button"
           onClick={() => {
             onNavigate('store');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="text-lg font-semibold tracking-tight text-[#141414] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141414]"
-          style={{ fontFamily: 'var(--font-display)' }}
+          className="inline-flex items-center gap-3 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4A24C]"
         >
-          {storeName}
+          <img
+            src={BRAND_LOGO_URL}
+            alt={storeName}
+            className="w-10 h-10 rounded-md object-cover border border-[#D4A24C]/45 shadow-[0_0_20px_rgba(212,162,76,0.18)] shrink-0"
+          />
+          <span
+            className="text-[17px] sm:text-lg font-semibold tracking-tight text-[#F5EFE4] whitespace-nowrap"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            {storeName}
+          </span>
         </button>
 
-        {/* Zone 2: Clean single-line navigation links */}
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#52524E]">
+        {/* Zone 2: Navigation links */}
+        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#B0A695]">
           <button
             type="button"
             onClick={() => jumpToCatalog('Todas')}
-            className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] cursor-pointer underline-offset-4 ${
-              view === 'store' ? 'hover:underline' : ''
-            }`}
+            className="whitespace-nowrap shrink-0 transition-colors hover:text-[#E5B865] hover:underline underline-offset-4 cursor-pointer"
           >
             Catálogo
           </button>
@@ -62,7 +71,7 @@ export function Header({
               key={cat.id}
               type="button"
               onClick={() => jumpToCatalog(cat.name)}
-              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] hover:underline underline-offset-4 cursor-pointer"
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#E5B865] hover:underline underline-offset-4 cursor-pointer"
             >
               {cat.name}
             </button>
@@ -70,8 +79,8 @@ export function Header({
           <button
             type="button"
             onClick={() => onNavigate('admin')}
-            className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] underline-offset-4 cursor-pointer ${
-              view === 'admin' ? 'text-[#141414] underline font-semibold' : ''
+            className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#E5B865] underline-offset-4 cursor-pointer ${
+              view === 'admin' ? 'text-[#E5B865] underline font-semibold' : ''
             }`}
           >
             Admin
@@ -83,14 +92,14 @@ export function Header({
           <button
             type="button"
             onClick={() => onNavigate(view === 'admin' ? 'store' : 'admin')}
-            className="md:hidden text-sm font-medium text-[#52524E] hover:text-[#141414] whitespace-nowrap shrink-0 cursor-pointer"
+            className="md:hidden text-sm font-medium text-[#B0A695] hover:text-[#E5B865] whitespace-nowrap shrink-0 cursor-pointer"
           >
             {view === 'admin' ? 'Tienda' : 'Admin'}
           </button>
           <button
             type="button"
             onClick={onOpenCart}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#141414] rounded-md hover:bg-[#2A2A28] transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]"
+            className="gold-action inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24C]"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             <span>Bolsa ({cartCount})</span>

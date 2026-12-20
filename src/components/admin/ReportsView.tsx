@@ -64,10 +64,10 @@ const RANGE_PILLS: { id: DateRangeId; label: string }[] = [
 ];
 
 const PAYMENT_COLORS: Record<PaymentMethod, string> = {
-  nequi: '#38BDF8',
+  nequi: '#E5B865',
   efectivo: '#10B981',
-  transferencia: '#818CF8',
-  contraentrega: '#F59E0B',
+  transferencia: '#C8A96B',
+  contraentrega: '#D4A24C',
   fiado: '#F43F5E',
 };
 
@@ -310,11 +310,11 @@ export function ReportsView({
       {/* Header matching screenshot 2 */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold text-amber-400 inline-flex items-center gap-2">
+          <h2 className="text-xl font-semibold text-[#E5B865] inline-flex items-center gap-2">
             <BarChart3 className="w-5 h-5" />
             <span>Reportes, Ventas y Anulaciones</span>
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#B0A695] mt-0.5">
             Total de ventas, facturas, pedidos anulados y auditoría
           </p>
         </div>
@@ -346,7 +346,7 @@ export function ReportsView({
           <button
             type="button"
             onClick={onRefresh}
-            className="h-9 px-3.5 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-3.5 rounded-lg border border-[#D4A24C]/45 bg-[#D4A24C]/12 hover:bg-[#D4A24C]/20 text-[#F0CA7D] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Actualizar</span>
@@ -355,7 +355,7 @@ export function ReportsView({
       </div>
 
       {/* Date Range Filter Bar */}
-      <div className="bg-[#0F172A] border border-slate-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-[#12110F] border border-[#2A241A] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {RANGE_PILLS.map((p) => (
             <button
@@ -364,15 +364,15 @@ export function ReportsView({
               onClick={() => setRange(p.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 range === p.id
-                  ? 'bg-amber-500 text-slate-950'
-                  : 'bg-slate-800/70 text-slate-300 hover:bg-slate-700'
+                  ? 'bg-[#D4A24C] text-[#090908]'
+                  : 'bg-[#1A1712] text-[#C8BFA9] hover:bg-[#2A241A]'
               }`}
             >
               {p.label}
             </button>
           ))}
         </div>
-        <span className="text-[11px] text-slate-400">{dateBounds.label}</span>
+        <span className="text-[11px] text-[#B0A695]">{dateBounds.label}</span>
       </div>
 
       {range === 'custom' && (
@@ -381,75 +381,75 @@ export function ReportsView({
             type="date"
             value={customFrom}
             onChange={(e) => setCustomFrom(e.target.value)}
-            className="h-9 px-3 rounded-lg bg-[#0F172A] border border-slate-700 text-slate-100"
+            className="h-9 px-3 rounded-lg bg-[#12110F] border border-[#3A3122] text-[#F5EFE4]"
           />
-          <span className="text-slate-500">hasta</span>
+          <span className="text-[#8A7F6E]">hasta</span>
           <input
             type="date"
             value={customTo}
             onChange={(e) => setCustomTo(e.target.value)}
-            className="h-9 px-3 rounded-lg bg-[#0F172A] border border-slate-700 text-slate-100"
+            className="h-9 px-3 rounded-lg bg-[#12110F] border border-[#3A3122] text-[#F5EFE4]"
           />
         </div>
       )}
 
       {/* 6 KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
-        <div className="bg-[#0F172A] border border-slate-800 rounded-xl p-4 space-y-2">
-          <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+        <div className="bg-[#12110F] border border-[#2A241A] rounded-xl p-4 space-y-2">
+          <div className="w-8 h-8 rounded-lg bg-[#D4A24C]/15 text-[#E5B865] flex items-center justify-center">
             <ShoppingBag className="w-4 h-4" />
           </div>
-          <p className="text-[11px] text-slate-400">Total ventas (cant.)</p>
-          <p className="text-xl font-bold text-amber-400 font-mono tabular-nums">{kpis.count}</p>
+          <p className="text-[11px] text-[#B0A695]">Total ventas (cant.)</p>
+          <p className="text-xl font-bold text-[#E5B865] font-mono tabular-nums">{kpis.count}</p>
         </div>
-        <div className="bg-[#0F172A] border border-slate-800 rounded-xl p-4 space-y-2">
+        <div className="bg-[#12110F] border border-[#2A241A] rounded-xl p-4 space-y-2">
           <div className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
             <DollarSign className="w-4 h-4" />
           </div>
-          <p className="text-[11px] text-slate-400">Total venta ($)</p>
-          <p className="text-xl font-bold text-amber-400 font-mono tabular-nums">{formatCOP(kpis.totalSales)}</p>
+          <p className="text-[11px] text-[#B0A695]">Total venta ($)</p>
+          <p className="text-xl font-bold text-[#E5B865] font-mono tabular-nums">{formatCOP(kpis.totalSales)}</p>
         </div>
-        <div className="bg-[#0F172A] border border-slate-800 rounded-xl p-4 space-y-2">
+        <div className="bg-[#12110F] border border-[#2A241A] rounded-xl p-4 space-y-2">
           <div className="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center">
             <Wallet className="w-4 h-4" />
           </div>
-          <p className="text-[11px] text-slate-400">Costo de ventas</p>
-          <p className="text-xl font-bold text-amber-400 font-mono tabular-nums">{formatCOP(kpis.totalCost)}</p>
+          <p className="text-[11px] text-[#B0A695]">Costo de ventas</p>
+          <p className="text-xl font-bold text-[#E5B865] font-mono tabular-nums">{formatCOP(kpis.totalCost)}</p>
         </div>
-        <div className="bg-[#0F172A] border border-slate-800 rounded-xl p-4 space-y-2">
+        <div className="bg-[#12110F] border border-[#2A241A] rounded-xl p-4 space-y-2">
           <div className="w-8 h-8 rounded-lg bg-violet-500/15 text-violet-400 flex items-center justify-center">
             <TrendingUp className="w-4 h-4" />
           </div>
-          <p className="text-[11px] text-slate-400">Utilidad bruta</p>
-          <p className="text-xl font-bold text-amber-400 font-mono tabular-nums">{formatCOP(kpis.grossProfit)}</p>
+          <p className="text-[11px] text-[#B0A695]">Utilidad bruta</p>
+          <p className="text-xl font-bold text-[#E5B865] font-mono tabular-nums">{formatCOP(kpis.grossProfit)}</p>
         </div>
-        <div className="bg-[#0F172A] border border-slate-800 rounded-xl p-4 space-y-2">
+        <div className="bg-[#12110F] border border-[#2A241A] rounded-xl p-4 space-y-2">
           <div className="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center">
             <TrendingDown className="w-4 h-4" />
           </div>
-          <p className="text-[11px] text-slate-400">Gastos / Egresos</p>
-          <p className="text-xl font-bold text-amber-400 font-mono tabular-nums">{formatCOP(kpis.totalExpenses)}</p>
+          <p className="text-[11px] text-[#B0A695]">Gastos / Egresos</p>
+          <p className="text-xl font-bold text-[#E5B865] font-mono tabular-nums">{formatCOP(kpis.totalExpenses)}</p>
         </div>
-        <div className="bg-[#0F172A] border border-slate-800 rounded-xl p-4 space-y-2">
-          <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+        <div className="bg-[#12110F] border border-[#2A241A] rounded-xl p-4 space-y-2">
+          <div className="w-8 h-8 rounded-lg bg-[#D4A24C]/15 text-[#E5B865] flex items-center justify-center">
             <DollarSign className="w-4 h-4" />
           </div>
-          <p className="text-[11px] text-slate-400">Efectivo neto</p>
-          <p className="text-xl font-bold text-amber-400 font-mono tabular-nums">{formatCOP(kpis.netCash)}</p>
+          <p className="text-[11px] text-[#B0A695]">Efectivo neto</p>
+          <p className="text-xl font-bold text-[#E5B865] font-mono tabular-nums">{formatCOP(kpis.netCash)}</p>
         </div>
       </div>
 
       {/* 6 Sub-tabs */}
-      <div className="bg-[#0F172A] border border-slate-800 rounded-xl p-1.5 flex flex-wrap items-center gap-1">
+      <div className="bg-[#12110F] border border-[#2A241A] rounded-xl p-1.5 flex flex-wrap items-center gap-1">
         {[
-          { id: 'summary' as const, label: 'Resumen y Gráficas', icon: BarChart3, color: 'text-slate-200' },
+          { id: 'summary' as const, label: 'Resumen y Gráficas', icon: BarChart3, color: 'text-[#EAE1D2]' },
           ...(canViewSellers
             ? [{ id: 'sellers' as const, label: `Tomadores (${sellerStats.length})`, icon: Users, color: 'text-sky-300' }]
             : []),
-          { id: 'shifts' as const, label: `Cierres y Turnos (${shifts.length})`, icon: Wallet, color: 'text-slate-200' },
-          { id: 'invoices' as const, label: `Facturas (${invoicedOrders.length})`, icon: FileText, color: 'text-slate-200' },
+          { id: 'shifts' as const, label: `Cierres y Turnos (${shifts.length})`, icon: Wallet, color: 'text-[#EAE1D2]' },
+          { id: 'invoices' as const, label: `Facturas (${invoicedOrders.length})`, icon: FileText, color: 'text-[#EAE1D2]' },
           { id: 'voided' as const, label: `Anulados (${voidedOrders.length})`, icon: XCircle, color: 'text-rose-400' },
-          { id: 'audit' as const, label: `Auditoría (${auditLogs.length})`, icon: Shield, color: 'text-slate-200' },
+          { id: 'audit' as const, label: `Auditoría (${auditLogs.length})`, icon: Shield, color: 'text-[#EAE1D2]' },
         ].map((t) => {
           const Icon = t.icon;
           const active = subTab === t.id;
@@ -459,7 +459,7 @@ export function ReportsView({
               type="button"
               onClick={() => setSubTab(t.id)}
               className={`px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                active ? 'bg-amber-500 text-slate-950' : `${t.color} hover:bg-slate-800`
+                active ? 'bg-[#D4A24C] text-[#090908]' : `${t.color} hover:bg-[#1E1B15]`
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -474,33 +474,33 @@ export function ReportsView({
         <div className="space-y-5">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
             {/* Sales chart */}
-            <div className="xl:col-span-8 bg-[#0F172A] border border-slate-800 rounded-xl p-5 space-y-4">
+            <div className="xl:col-span-8 bg-[#12110F] border border-[#2A241A] rounded-xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-100">Ventas por periodo</h3>
-                  <p className="text-[11px] text-slate-400">{dateBounds.label}</p>
+                  <h3 className="text-sm font-semibold text-[#F5EFE4]">Ventas por periodo</h3>
+                  <p className="text-[11px] text-[#B0A695]">{dateBounds.label}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center gap-0.5 p-0.5 bg-slate-900 border border-slate-800 rounded-lg text-[11px]">
+                  <div className="flex items-center gap-0.5 p-0.5 bg-[#0D0C0A] border border-[#2A241A] rounded-lg text-[11px]">
                     {(['turno', 'dia', 'semana', 'mes', 'meses', 'anio', 'anios'] as Granularity[]).map((g) => (
                       <button
                         key={g}
                         type="button"
                         onClick={() => setGranularity(g)}
                         className={`px-2 py-1 rounded capitalize cursor-pointer ${
-                          granularity === g ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'
+                          granularity === g ? 'bg-[#D4A24C] text-[#090908] font-bold' : 'text-[#B0A695] hover:text-[#EAE1D2]'
                         }`}
                       >
                         {g === 'dia' ? 'Día' : g === 'anio' ? 'Año' : g === 'anios' ? 'Años' : g}
                       </button>
                     ))}
                   </div>
-                  <div className="flex items-center gap-0.5 p-0.5 bg-slate-900 border border-slate-800 rounded-lg text-[11px]">
+                  <div className="flex items-center gap-0.5 p-0.5 bg-[#0D0C0A] border border-[#2A241A] rounded-lg text-[11px]">
                     <button
                       type="button"
                       onClick={() => setChartType('bar')}
                       className={`px-2.5 py-1 rounded cursor-pointer ${
-                        chartType === 'bar' ? 'bg-sky-500 text-slate-950 font-bold' : 'text-slate-400'
+                        chartType === 'bar' ? 'bg-sky-500 text-[#090908] font-bold' : 'text-[#B0A695]'
                       }`}
                     >
                       Barras
@@ -509,7 +509,7 @@ export function ReportsView({
                       type="button"
                       onClick={() => setChartType('line')}
                       className={`px-2.5 py-1 rounded cursor-pointer ${
-                        chartType === 'line' ? 'bg-sky-500 text-slate-950 font-bold' : 'text-slate-400'
+                        chartType === 'line' ? 'bg-sky-500 text-[#090908] font-bold' : 'text-[#B0A695]'
                       }`}
                     >
                       Línea
@@ -519,7 +519,7 @@ export function ReportsView({
               </div>
 
               {chartSeries.length === 0 ? (
-                <div className="h-[220px] flex items-center justify-center text-xs text-slate-500">
+                <div className="h-[220px] flex items-center justify-center text-xs text-[#8A7F6E]">
                   Sin ventas registradas en este periodo.
                 </div>
               ) : (
@@ -527,16 +527,16 @@ export function ReportsView({
                   <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[420px] h-auto">
                     <defs>
                       <linearGradient id="posAmberGrad" x1="0" x2="0" y1="0" y2="1">
-                        <stop offset="0%" stopColor="#FBBF24" />
-                        <stop offset="100%" stopColor="#B45309" />
+                        <stop offset="0%" stopColor="#F0CA7D" />
+                        <stop offset="100%" stopColor="#9C7129" />
                       </linearGradient>
                     </defs>
                     {[1, 0.75, 0.5, 0.25, 0].map((frac, idx) => {
                       const y = pT + (1 - frac) * plotH;
                       return (
                         <g key={idx}>
-                          <line x1={pL} x2={W - pR} y1={y} y2={y} stroke="#1E293B" strokeWidth={1} />
-                          <text x={pL - 8} y={y + 3.5} textAnchor="end" fill="#64748B" fontSize="10" style={{ fontFamily: 'var(--font-mono)' }}>
+                          <line x1={pL} x2={W - pR} y1={y} y2={y} stroke="#2A241A" strokeWidth={1} />
+                          <text x={pL - 8} y={y + 3.5} textAnchor="end" fill="#8A7F6E" fontSize="10" style={{ fontFamily: 'var(--font-mono)' }}>
                             {fmtCompact(maxChartValue * frac)}
                           </text>
                         </g>
@@ -552,7 +552,7 @@ export function ReportsView({
                         return (
                           <g key={i}>
                             <rect x={x} y={y} width={bw} height={bh} rx={4} fill="url(#posAmberGrad)" />
-                            <text x={pL + i * slot + slot / 2} y={H - 12} textAnchor="middle" fill="#94A3B8" fontSize="10">
+                            <text x={pL + i * slot + slot / 2} y={H - 12} textAnchor="middle" fill="#B0A695" fontSize="10">
                               {pt.label}
                             </text>
                           </g>
@@ -562,7 +562,7 @@ export function ReportsView({
                       <>
                         <polyline
                           fill="none"
-                          stroke="#F59E0B"
+                          stroke="#D4A24C"
                           strokeWidth={2.5}
                           points={chartSeries
                             .map((pt, i) => {
@@ -583,8 +583,8 @@ export function ReportsView({
                           const y = pT + plotH - (maxChartValue > 0 ? (pt.value / maxChartValue) * plotH : 0);
                           return (
                             <g key={i}>
-                              <circle cx={x} cy={y} r={4} fill="#FBBF24" />
-                              <text x={x} y={H - 12} textAnchor="middle" fill="#94A3B8" fontSize="10">
+                              <circle cx={x} cy={y} r={4} fill="#F0CA7D" />
+                              <text x={x} y={H - 12} textAnchor="middle" fill="#B0A695" fontSize="10">
                                 {pt.label}
                               </text>
                             </g>
@@ -596,9 +596,9 @@ export function ReportsView({
                 </div>
               )}
 
-              <div className="pt-2 border-t border-slate-800 flex flex-wrap gap-5 text-xs text-slate-400">
+              <div className="pt-2 border-t border-[#2A241A] flex flex-wrap gap-5 text-xs text-[#B0A695]">
                 <span>
-                  Total gráfico: <strong className="text-amber-400 font-mono">{formatCOP(kpis.totalSales)}</strong>
+                  Total gráfico: <strong className="text-[#E5B865] font-mono">{formatCOP(kpis.totalSales)}</strong>
                 </span>
                 <span>
                   Ventas: <strong className="text-emerald-400 font-mono">{kpis.count}</strong>
@@ -612,12 +612,12 @@ export function ReportsView({
             </div>
 
             {/* Payment methods donut */}
-            <div className="xl:col-span-4 bg-[#0F172A] border border-slate-800 rounded-xl p-5 flex flex-col justify-between gap-4">
-              <h3 className="text-sm font-semibold text-slate-100">Métodos de pago</h3>
+            <div className="xl:col-span-4 bg-[#12110F] border border-[#2A241A] rounded-xl p-5 flex flex-col justify-between gap-4">
+              <h3 className="text-sm font-semibold text-[#F5EFE4]">Métodos de pago</h3>
               <div className="flex items-center justify-center">
                 <div className="relative w-40 h-40">
                   <svg viewBox="0 0 128 128" className="w-full h-full -rotate-90">
-                    <circle cx="64" cy="64" r={radius} fill="none" stroke="#1E293B" strokeWidth="18" />
+                    <circle cx="64" cy="64" r={radius} fill="none" stroke="#2A241A" strokeWidth="18" />
                     {donutSegs.map((seg) => (
                       <circle
                         key={seg.method}
@@ -633,8 +633,8 @@ export function ReportsView({
                     ))}
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                    <span className="text-[10px] text-slate-400">Total</span>
-                    <span className="text-xs font-bold font-mono text-amber-400 tabular-nums">
+                    <span className="text-[10px] text-[#B0A695]">Total</span>
+                    <span className="text-xs font-bold font-mono text-[#E5B865] tabular-nums">
                       {formatCOP(kpis.totalSales)}
                     </span>
                   </div>
@@ -642,17 +642,17 @@ export function ReportsView({
               </div>
               <div className="space-y-2 text-xs">
                 {paymentBreakdown.length === 0 ? (
-                  <p className="text-center text-slate-500">Sin datos de pago.</p>
+                  <p className="text-center text-[#8A7F6E]">Sin datos de pago.</p>
                 ) : (
                   paymentBreakdown.map((seg) => (
                     <div key={seg.method} className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 text-slate-300">
+                      <span className="inline-flex items-center gap-2 text-[#C8BFA9]">
                         <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: seg.color }} />
                         <span>{seg.label}</span>
                       </span>
                       <span className="font-mono tabular-nums">
-                        <strong className="text-amber-400">{formatCOP(seg.value)}</strong>{' '}
-                        <span className="text-slate-500">{seg.pct.toFixed(1)}%</span>
+                        <strong className="text-[#E5B865]">{formatCOP(seg.value)}</strong>{' '}
+                        <span className="text-[#8A7F6E]">{seg.pct.toFixed(1)}%</span>
                       </span>
                     </div>
                   ))
@@ -662,15 +662,15 @@ export function ReportsView({
           </div>
 
           {/* Top 10 selling products */}
-          <div className="bg-[#0F172A] border border-slate-800 rounded-xl p-5 space-y-4">
+          <div className="bg-[#12110F] border border-[#2A241A] rounded-xl p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold text-slate-100">Top 10 productos más vendidos</h3>
-              <div className="flex items-center gap-0.5 p-0.5 bg-slate-900 border border-slate-800 rounded-lg text-xs">
+              <h3 className="text-sm font-semibold text-[#F5EFE4]">Top 10 productos más vendidos</h3>
+              <div className="flex items-center gap-0.5 p-0.5 bg-[#0D0C0A] border border-[#2A241A] rounded-lg text-xs">
                 <button
                   type="button"
                   onClick={() => setTopMetric('revenue')}
                   className={`px-3 py-1 rounded font-semibold cursor-pointer ${
-                    topMetric === 'revenue' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'
+                    topMetric === 'revenue' ? 'bg-[#D4A24C] text-[#090908]' : 'text-[#B0A695]'
                   }`}
                 >
                   Ingresos ($)
@@ -679,7 +679,7 @@ export function ReportsView({
                   type="button"
                   onClick={() => setTopMetric('units')}
                   className={`px-3 py-1 rounded font-semibold cursor-pointer ${
-                    topMetric === 'units' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'
+                    topMetric === 'units' ? 'bg-[#D4A24C] text-[#090908]' : 'text-[#B0A695]'
                   }`}
                 >
                   Unidades
@@ -688,7 +688,7 @@ export function ReportsView({
             </div>
 
             {top10Products.length === 0 ? (
-              <p className="py-8 text-center text-xs text-slate-500">Sin ventas en este periodo.</p>
+              <p className="py-8 text-center text-xs text-[#8A7F6E]">Sin ventas en este periodo.</p>
             ) : (
               <div className="space-y-3">
                 {top10Products.map((p) => {
@@ -696,16 +696,16 @@ export function ReportsView({
                   const pct = maxTopVal > 0 ? Math.max(4, (val / maxTopVal) * 100) : 0;
                   return (
                     <div key={p.id} className="grid grid-cols-12 items-center gap-3 text-xs">
-                      <span className="col-span-4 sm:col-span-3 truncate text-slate-200 font-medium text-right">
+                      <span className="col-span-4 sm:col-span-3 truncate text-[#EAE1D2] font-medium text-right">
                         {p.name}
                       </span>
-                      <div className="col-span-5 sm:col-span-7 h-5 bg-slate-800/80 rounded-full overflow-hidden">
+                      <div className="col-span-5 sm:col-span-7 h-5 bg-[#1E1B15] rounded-full overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-amber-500 to-amber-300"
+                          className="h-full rounded-full bg-gradient-to-r from-[#B8842F] via-[#E5B865] to-[#F3D58C]"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      <span className="col-span-3 sm:col-span-2 text-right font-mono font-bold text-amber-400 tabular-nums">
+                      <span className="col-span-3 sm:col-span-2 text-right font-mono font-bold text-[#E5B865] tabular-nums">
                         {topMetric === 'revenue' ? formatCOP(p.revenue) : `${p.units} uds`}
                       </span>
                     </div>
@@ -716,39 +716,39 @@ export function ReportsView({
           </div>
 
           {/* Minimum Stock Alerts table */}
-          <div className="bg-[#0F172A] border border-slate-800 rounded-xl overflow-x-auto">
-            <div className="px-5 py-4 border-b border-slate-800 flex items-center gap-2 text-sm font-semibold text-slate-100">
+          <div className="bg-[#12110F] border border-[#2A241A] rounded-xl overflow-x-auto">
+            <div className="px-5 py-4 border-b border-[#2A241A] flex items-center gap-2 text-sm font-semibold text-[#F5EFE4]">
               <AlertTriangle className="w-4 h-4 text-rose-400" />
               <span>Alertas de Stock Mínimo ({lowStockAlerts.length})</span>
             </div>
             <table className="w-full text-left border-collapse min-w-[500px] text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-[11px] uppercase tracking-wide text-slate-400">
+                <tr className="border-b border-[#2A241A] text-[11px] uppercase tracking-wide text-[#B0A695]">
                   <th className="py-3 px-5">Producto</th>
                   <th className="py-3 px-4 text-center">Stock actual</th>
                   <th className="py-3 px-4 text-center">Mínimo</th>
                   <th className="py-3 px-5 text-center">Estado</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-[#2A241A]">
                 {lowStockAlerts.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-8 text-center text-slate-500">
+                    <td colSpan={4} className="py-8 text-center text-[#8A7F6E]">
                       Todo el inventario está por encima del stock mínimo.
                     </td>
                   </tr>
                 ) : (
                   lowStockAlerts.map((a) => (
                     <tr key={a.product.id}>
-                      <td className="py-3 px-5 font-semibold text-slate-100">{a.product.name}</td>
+                      <td className="py-3 px-5 font-semibold text-[#F5EFE4]">{a.product.name}</td>
                       <td className="py-3 px-4 text-center font-mono font-bold text-rose-400 tabular-nums">
                         {a.stock}
                       </td>
-                      <td className="py-3 px-4 text-center font-mono text-slate-400 tabular-nums">
+                      <td className="py-3 px-4 text-center font-mono text-[#B0A695] tabular-nums">
                         {a.min}
                       </td>
                       <td className="py-3 px-5 text-center">
-                        <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#D4A24C]/15 border border-[#D4A24C]/35 text-[#F0CA7D] text-[10px] font-bold">
                           {a.stock === 0 ? 'AGOTADO' : 'BAJO'}
                         </span>
                       </td>
@@ -763,24 +763,24 @@ export function ReportsView({
 
       {/* SUB-TAB: SELLERS */}
       {subTab === 'sellers' && canViewSellers && (
-        <div className="bg-[#0F172A] border border-slate-800 rounded-xl overflow-x-auto">
+        <div className="bg-[#12110F] border border-[#2A241A] rounded-xl overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400">
+              <tr className="border-b border-[#2A241A] text-[#B0A695]">
                 <th className="py-3 px-5">Vendedor / Origen</th>
                 <th className="py-3 px-4 text-right">Ventas</th>
                 <th className="py-3 px-5 text-right">Total vendido</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-[#2A241A]">
               {sellerStats.length === 0 ? (
-                <tr><td colSpan={3} className="py-10 text-center text-slate-500">Sin ventas en este periodo.</td></tr>
+                <tr><td colSpan={3} className="py-10 text-center text-[#8A7F6E]">Sin ventas en este periodo.</td></tr>
               ) : (
                 sellerStats.map((s) => (
                   <tr key={s.name}>
-                    <td className="py-3 px-5 font-semibold text-slate-100">{s.name}</td>
-                    <td className="py-3 px-4 text-right font-mono text-slate-300 tabular-nums">{s.count}</td>
-                    <td className="py-3 px-5 text-right font-mono font-bold text-amber-400 tabular-nums">{formatCOP(s.total)}</td>
+                    <td className="py-3 px-5 font-semibold text-[#F5EFE4]">{s.name}</td>
+                    <td className="py-3 px-4 text-right font-mono text-[#C8BFA9] tabular-nums">{s.count}</td>
+                    <td className="py-3 px-5 text-right font-mono font-bold text-[#E5B865] tabular-nums">{formatCOP(s.total)}</td>
                   </tr>
                 ))
               )}
@@ -791,10 +791,10 @@ export function ReportsView({
 
       {/* SUB-TAB: SHIFTS */}
       {subTab === 'shifts' && (
-        <div className="bg-[#0F172A] border border-slate-800 rounded-xl overflow-x-auto">
+        <div className="bg-[#12110F] border border-[#2A241A] rounded-xl overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[680px] text-xs">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400">
+              <tr className="border-b border-[#2A241A] text-[#B0A695]">
                 <th className="py-3 px-4">Apertura</th>
                 <th className="py-3 px-4">Cierre</th>
                 <th className="py-3 px-4 text-right">Base</th>
@@ -804,14 +804,14 @@ export function ReportsView({
                 <th className="py-3 px-4">Estado</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-[#2A241A]">
               {shifts.length === 0 ? (
-                <tr><td colSpan={7} className="py-10 text-center text-slate-500">Sin turnos registrados.</td></tr>
+                <tr><td colSpan={7} className="py-10 text-center text-[#8A7F6E]">Sin turnos registrados.</td></tr>
               ) : (
                 shifts.map((s) => (
                   <tr key={s.id}>
-                    <td className="py-3 px-4 text-slate-200 tabular-nums">{formatDateTimeCO(s.openedAt)}</td>
-                    <td className="py-3 px-4 text-slate-400 tabular-nums">{s.closedAt ? formatDateTimeCO(s.closedAt) : '—'}</td>
+                    <td className="py-3 px-4 text-[#EAE1D2] tabular-nums">{formatDateTimeCO(s.openedAt)}</td>
+                    <td className="py-3 px-4 text-[#B0A695] tabular-nums">{s.closedAt ? formatDateTimeCO(s.closedAt) : '—'}</td>
                     <td className="py-3 px-4 text-right font-mono tabular-nums">{formatCOP(s.openingAmount)}</td>
                     <td className="py-3 px-4 text-right font-mono tabular-nums">{s.expectedCash !== null ? formatCOP(s.expectedCash) : '—'}</td>
                     <td className="py-3 px-4 text-right font-mono tabular-nums">{s.closingCountedAmount !== null ? formatCOP(s.closingCountedAmount) : '—'}</td>
@@ -829,10 +829,10 @@ export function ReportsView({
 
       {/* SUB-TAB: INVOICES */}
       {subTab === 'invoices' && (
-        <div className="bg-[#0F172A] border border-slate-800 rounded-xl overflow-x-auto">
+        <div className="bg-[#12110F] border border-[#2A241A] rounded-xl overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[680px] text-xs">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400">
+              <tr className="border-b border-[#2A241A] text-[#B0A695]">
                 <th className="py-3 px-4">Factura</th>
                 <th className="py-3 px-4">Fecha</th>
                 <th className="py-3 px-4">Cliente</th>
@@ -841,29 +841,29 @@ export function ReportsView({
                 <th className="py-3 px-4 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-[#2A241A]">
               {invoicedOrders.length === 0 ? (
-                <tr><td colSpan={6} className="py-10 text-center text-slate-500">Sin facturas emitidas en este periodo.</td></tr>
+                <tr><td colSpan={6} className="py-10 text-center text-[#8A7F6E]">Sin facturas emitidas en este periodo.</td></tr>
               ) : (
                 invoicedOrders.map((o) => (
                   <tr key={o.id}>
-                    <td className="py-3 px-4 font-mono font-bold text-amber-400">{o.invoiceNumber}</td>
-                    <td className="py-3 px-4 text-slate-400 tabular-nums">{formatDateTimeCO(o.invoicedAt || o.createdAt)}</td>
-                    <td className="py-3 px-4 text-slate-100">{o.customerName}</td>
-                    <td className="py-3 px-4 text-slate-300">{PAYMENT_METHOD_LABELS[o.paymentMethod]}</td>
-                    <td className="py-3 px-4 text-right font-mono font-bold text-slate-100 tabular-nums">{formatCOP(o.total)}</td>
+                    <td className="py-3 px-4 font-mono font-bold text-[#E5B865]">{o.invoiceNumber}</td>
+                    <td className="py-3 px-4 text-[#B0A695] tabular-nums">{formatDateTimeCO(o.invoicedAt || o.createdAt)}</td>
+                    <td className="py-3 px-4 text-[#F5EFE4]">{o.customerName}</td>
+                    <td className="py-3 px-4 text-[#C8BFA9]">{PAYMENT_METHOD_LABELS[o.paymentMethod]}</td>
+                    <td className="py-3 px-4 text-right font-mono font-bold text-[#F5EFE4] tabular-nums">{formatCOP(o.total)}</td>
                     <td className="py-3 px-4 text-right space-x-2">
                       <button
                         type="button"
                         onClick={() => onOpenInvoice(o, 'thermal')}
-                        className="px-2.5 py-1 rounded border border-slate-700 hover:border-amber-500 text-amber-300 cursor-pointer"
+                        className="px-2.5 py-1 rounded border border-[#3A3122] hover:border-[#D4A24C] text-[#F0CA7D] cursor-pointer"
                       >
                         Tirilla
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenInvoice(o, 'standard')}
-                        className="px-2.5 py-1 rounded border border-slate-700 hover:border-slate-500 text-slate-200 cursor-pointer"
+                        className="px-2.5 py-1 rounded border border-[#3A3122] hover:border-[#D4A24C]/65 text-[#EAE1D2] cursor-pointer"
                       >
                         PDF
                       </button>
@@ -878,10 +878,10 @@ export function ReportsView({
 
       {/* SUB-TAB: VOIDED */}
       {subTab === 'voided' && (
-        <div className="bg-[#0F172A] border border-slate-800 rounded-xl overflow-x-auto">
+        <div className="bg-[#12110F] border border-[#2A241A] rounded-xl overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[640px] text-xs">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400">
+              <tr className="border-b border-[#2A241A] text-[#B0A695]">
                 <th className="py-3 px-4">Pedido / Factura</th>
                 <th className="py-3 px-4">Cliente</th>
                 <th className="py-3 px-4">Motivo</th>
@@ -889,16 +889,16 @@ export function ReportsView({
                 <th className="py-3 px-4 text-right">Valor</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-[#2A241A]">
               {voidedOrders.length === 0 ? (
-                <tr><td colSpan={5} className="py-10 text-center text-slate-500">Sin pedidos anulados en este periodo.</td></tr>
+                <tr><td colSpan={5} className="py-10 text-center text-[#8A7F6E]">Sin pedidos anulados en este periodo.</td></tr>
               ) : (
                 voidedOrders.map((o) => (
                   <tr key={o.id}>
                     <td className="py-3 px-4 font-mono text-rose-400">{o.invoiceNumber || o.orderNumber}</td>
-                    <td className="py-3 px-4 text-slate-100">{o.customerName}</td>
-                    <td className="py-3 px-4 text-slate-300">{o.voidReason || 'Sin motivo'}</td>
-                    <td className="py-3 px-4 text-slate-400">{o.voidedBy || '—'}</td>
+                    <td className="py-3 px-4 text-[#F5EFE4]">{o.customerName}</td>
+                    <td className="py-3 px-4 text-[#C8BFA9]">{o.voidReason || 'Sin motivo'}</td>
+                    <td className="py-3 px-4 text-[#B0A695]">{o.voidedBy || '—'}</td>
                     <td className="py-3 px-4 text-right font-mono text-rose-400 tabular-nums">{formatCOP(o.total)}</td>
                   </tr>
                 ))
@@ -910,26 +910,26 @@ export function ReportsView({
 
       {/* SUB-TAB: AUDIT */}
       {subTab === 'audit' && (
-        <div className="bg-[#0F172A] border border-slate-800 rounded-xl overflow-x-auto">
+        <div className="bg-[#12110F] border border-[#2A241A] rounded-xl overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[640px] text-xs">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400">
+              <tr className="border-b border-[#2A241A] text-[#B0A695]">
                 <th className="py-3 px-4">Fecha</th>
                 <th className="py-3 px-4">Usuario</th>
                 <th className="py-3 px-4">Acción</th>
                 <th className="py-3 px-4">Detalle</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-[#2A241A]">
               {auditLogs.length === 0 ? (
-                <tr><td colSpan={4} className="py-10 text-center text-slate-500">Sin eventos de auditoría aún.</td></tr>
+                <tr><td colSpan={4} className="py-10 text-center text-[#8A7F6E]">Sin eventos de auditoría aún.</td></tr>
               ) : (
                 auditLogs.map((log) => (
                   <tr key={log.id}>
-                    <td className="py-2.5 px-4 text-slate-400 tabular-nums whitespace-nowrap">{formatDateTimeCO(log.createdAt)}</td>
-                    <td className="py-2.5 px-4 text-slate-200">{log.actorName} <span className="text-slate-500">({log.actorRole})</span></td>
-                    <td className="py-2.5 px-4 font-mono text-amber-400">{log.action}</td>
-                    <td className="py-2.5 px-4 text-slate-300">{log.summary}</td>
+                    <td className="py-2.5 px-4 text-[#B0A695] tabular-nums whitespace-nowrap">{formatDateTimeCO(log.createdAt)}</td>
+                    <td className="py-2.5 px-4 text-[#EAE1D2]">{log.actorName} <span className="text-[#8A7F6E]">({log.actorRole})</span></td>
+                    <td className="py-2.5 px-4 font-mono text-[#E5B865]">{log.action}</td>
+                    <td className="py-2.5 px-4 text-[#C8BFA9]">{log.summary}</td>
                   </tr>
                 ))
               )}

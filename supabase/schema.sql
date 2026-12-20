@@ -1,5 +1,5 @@
 -- ============================================================
--- TerlichesOnlineStore — Esquema completo para Supabase (PostgreSQL)
+-- Terliches Online Store — Esquema completo para Supabase (PostgreSQL)
 -- Proyecto: rdtmdrpfeqyszitegtrp
 -- Ejecuta este archivo en el SQL Editor de tu panel Supabase.
 -- ============================================================
@@ -105,7 +105,7 @@ alter table public.orders add constraint orders_payment_method_check
 -- 5. Tabla de configuración de la tienda (WhatsApp, recibos/QR, permisos por rol, etc.)
 create table if not exists public.store_settings (
   id integer primary key check (id = 1),
-  store_name text not null default 'TerlichesOnlineStore',
+  store_name text not null default 'Terliches Online Store',
   whatsapp_number text not null default '',
   shipping_fee integer not null default 15000,
   free_shipping_threshold integer not null default 350000,

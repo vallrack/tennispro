@@ -54,7 +54,7 @@ const RESET_LABELS: Record<ResetModuleKey, { title: string; desc: string }> = {
 
 const CONFIG_ROLES: { key: ConfigurableRole; label: string; badge: string }[] = [
   { key: 'admin', label: 'ADMINISTRADOR', badge: 'text-sky-300 border-sky-500/40 bg-sky-500/10' },
-  { key: 'cajero', label: 'CAJERO', badge: 'text-amber-300 border-amber-500/40 bg-amber-500/10' },
+  { key: 'cajero', label: 'CAJERO', badge: 'text-[#F0CA7D] border-[#D4A24C]/45 bg-[#D4A24C]/12' },
   { key: 'toma_pedidos', label: 'TOMA PEDIDOS', badge: 'text-emerald-300 border-emerald-500/40 bg-emerald-500/10' },
 ];
 
@@ -284,23 +284,23 @@ export function SettingsPermissionsView({
       {/* Header + Sub-tabs matching screenshot 5 */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold text-amber-400 inline-flex items-center gap-2">
+          <h2 className="text-xl font-semibold text-[#E5B865] inline-flex items-center gap-2">
             <ShieldCheck className="w-5 h-5" />
             <span>Panel Super Admin: Permisos, Tienda y Base de Datos</span>
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#B0A695] mt-0.5">
             Controla qué funciones puede usar cada rol, configura tu tienda/WhatsApp, perfil y reinicia tablas cuando lo necesites
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#0F172A] border border-slate-800 rounded-xl">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#12110F] border border-[#2A241A] rounded-xl">
           {isSuperAdmin && (
             <>
               <button
                 type="button"
                 onClick={() => setSubTab('permissions')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
-                  subTab === 'permissions' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:bg-slate-800'
+                  subTab === 'permissions' ? 'bg-[#D4A24C] text-[#090908]' : 'text-[#C8BFA9] hover:bg-[#1E1B15]'
                 }`}
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
@@ -310,7 +310,7 @@ export function SettingsPermissionsView({
                 type="button"
                 onClick={() => setSubTab('reset')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
-                  subTab === 'reset' ? 'bg-rose-600 text-white' : 'text-slate-300 hover:bg-slate-800'
+                  subTab === 'reset' ? 'bg-rose-600 text-white' : 'text-[#C8BFA9] hover:bg-[#1E1B15]'
                 }`}
               >
                 <Database className="w-3.5 h-3.5" />
@@ -322,7 +322,7 @@ export function SettingsPermissionsView({
             type="button"
             onClick={() => setSubTab('store')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
-              subTab === 'store' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:bg-slate-800'
+              subTab === 'store' ? 'bg-[#D4A24C] text-[#090908]' : 'text-[#C8BFA9] hover:bg-[#1E1B15]'
             }`}
           >
             <Store className="w-3.5 h-3.5" />
@@ -332,7 +332,7 @@ export function SettingsPermissionsView({
             type="button"
             onClick={() => setSubTab('profile')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
-              subTab === 'profile' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:bg-slate-800'
+              subTab === 'profile' ? 'bg-[#D4A24C] text-[#090908]' : 'text-[#C8BFA9] hover:bg-[#1E1B15]'
             }`}
           >
             <User className="w-3.5 h-3.5" />
@@ -343,19 +343,19 @@ export function SettingsPermissionsView({
 
       {/* PERMISSIONS MATRIX */}
       {subTab === 'permissions' && isSuperAdmin && (
-        <div className="bg-[#0F172A] border border-slate-800 rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-slate-300 inline-flex items-center gap-2">
-              <Lock className="w-3.5 h-3.5 text-amber-400" />
+        <div className="bg-[#12110F] border border-[#2A241A] rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#2A241A] flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-[#C8BFA9] inline-flex items-center gap-2">
+              <Lock className="w-3.5 h-3.5 text-[#E5B865]" />
               <span>
-                El rol <strong className="text-amber-400">Super Admin</strong> siempre conserva acceso total.
+                El rol <strong className="text-[#E5B865]">Super Admin</strong> siempre conserva acceso total.
               </span>
             </p>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setPermDraft(getDefaultPermissions())}
-                className="h-9 px-3.5 rounded-lg border border-slate-700 bg-slate-900 hover:border-slate-500 text-slate-200 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-3.5 rounded-lg border border-[#3A3122] bg-[#0D0C0A] hover:border-[#D4A24C]/65 text-[#EAE1D2] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Predeterminados</span>
@@ -364,7 +364,7 @@ export function SettingsPermissionsView({
                 type="button"
                 disabled={savingPerms}
                 onClick={() => void handleSavePermissions()}
-                className="h-9 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer"
+                className="h-9 px-4 rounded-lg bg-[#D4A24C] hover:bg-[#E5B865] text-[#090908] text-xs font-bold cursor-pointer"
               >
                 {savingPerms ? 'Guardando...' : 'Guardar Permisos'}
               </button>
@@ -374,7 +374,7 @@ export function SettingsPermissionsView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[680px]">
               <thead>
-                <tr className="border-b border-slate-800 text-[11px] uppercase tracking-wide text-slate-400">
+                <tr className="border-b border-[#2A241A] text-[11px] uppercase tracking-wide text-[#B0A695]">
                   <th className="py-3.5 px-5">Función / Módulo</th>
                   {CONFIG_ROLES.map((r) => (
                     <th key={r.key} className="py-3.5 px-4 text-center">
@@ -385,12 +385,12 @@ export function SettingsPermissionsView({
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80">
+              <tbody className="divide-y divide-[#2A241A]">
                 {PERMISSION_DEFINITIONS.map((def) => (
-                  <tr key={def.key} className="hover:bg-slate-800/20">
+                  <tr key={def.key} className="hover:bg-[#181612]/60">
                     <td className="py-4 px-5">
-                      <p className="text-sm font-semibold text-slate-100">{def.label}</p>
-                      <p className="text-xs text-slate-400 mt-0.5">{def.description}</p>
+                      <p className="text-sm font-semibold text-[#F5EFE4]">{def.label}</p>
+                      <p className="text-xs text-[#B0A695] mt-0.5">{def.description}</p>
                     </td>
                     {CONFIG_ROLES.map((r) => {
                       const enabled = Boolean(permDraft[r.key]?.[def.key]);
@@ -403,7 +403,7 @@ export function SettingsPermissionsView({
                             aria-label={`${def.label} para ${r.label}`}
                             onClick={() => togglePerm(r.key, def.key)}
                             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                              enabled ? 'bg-emerald-500' : 'bg-slate-700'
+                              enabled ? 'bg-emerald-500' : 'bg-[#2E271C]'
                             }`}
                           >
                             <span
@@ -427,7 +427,7 @@ export function SettingsPermissionsView({
       {subTab === 'reset' && isSuperAdmin && (
         <form
           onSubmit={handleResetDb}
-          className="bg-[#0F172A] border border-rose-500/30 rounded-xl p-6 space-y-5"
+          className="bg-[#12110F] border border-rose-500/30 rounded-xl p-6 space-y-5"
         >
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
@@ -435,7 +435,7 @@ export function SettingsPermissionsView({
               <h3 className="text-sm font-semibold text-rose-300">
                 Reinicio selectivo de Base de Datos (Acción irreversible)
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#B0A695] mt-0.5">
                 Selecciona únicamente las tablas que deseas vaciar. Las cuentas de usuarios y la configuración de la tienda se conservan.
               </p>
             </div>
@@ -450,7 +450,7 @@ export function SettingsPermissionsView({
                   className={`p-3.5 rounded-lg border flex items-start gap-3 cursor-pointer transition-colors ${
                     checked
                       ? 'bg-rose-500/10 border-rose-500/50'
-                      : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
+                      : 'bg-[#181612]/70 border-[#2A241A] hover:border-[#3A3122]'
                   }`}
                 >
                   <input
@@ -464,28 +464,28 @@ export function SettingsPermissionsView({
                     className="mt-0.5 accent-rose-500"
                   />
                   <div>
-                    <p className="text-xs font-semibold text-slate-100">{RESET_LABELS[mod].title}</p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">{RESET_LABELS[mod].desc}</p>
+                    <p className="text-xs font-semibold text-[#F5EFE4]">{RESET_LABELS[mod].title}</p>
+                    <p className="text-[11px] text-[#B0A695] mt-0.5">{RESET_LABELS[mod].desc}</p>
                   </div>
                 </label>
               );
             })}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-800">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#2A241A]">
             <div>
-              <label className="block text-xs text-slate-300 mb-1">Contraseña Super Admin</label>
+              <label className="block text-xs text-[#C8BFA9] mb-1">Contraseña Super Admin</label>
               <input
                 type="password"
                 required
                 value={resetPassword}
                 onChange={(e) => setResetPassword(e.target.value)}
                 placeholder="Confirma tu contraseña"
-                className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                className="w-full h-10 px-3 text-sm bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-300 mb-1">
+              <label className="block text-xs text-[#C8BFA9] mb-1">
                 Escribe <span className="font-mono text-rose-400 font-bold">REINICIAR</span> para confirmar
               </label>
               <input
@@ -494,7 +494,7 @@ export function SettingsPermissionsView({
                 value={resetConfirmText}
                 onChange={(e) => setResetConfirmText(e.target.value)}
                 placeholder="REINICIAR"
-                className="w-full h-10 px-3 text-sm font-mono bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                className="w-full h-10 px-3 text-sm font-mono bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
               />
             </div>
           </div>
@@ -520,59 +520,59 @@ export function SettingsPermissionsView({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <form
             onSubmit={handleSaveStore}
-            className="lg:col-span-7 bg-[#0F172A] border border-slate-800 rounded-xl p-6 space-y-4"
+            className="lg:col-span-7 bg-[#12110F] border border-[#2A241A] rounded-xl p-6 space-y-4"
           >
-            <h3 className="text-base font-semibold text-slate-100">Tienda Online y WhatsApp</h3>
+            <h3 className="text-base font-semibold text-[#F5EFE4]">Tienda Online y WhatsApp</h3>
             <div>
-              <label className="block text-xs text-slate-300 mb-1">Nombre comercial</label>
+              <label className="block text-xs text-[#C8BFA9] mb-1">Nombre comercial</label>
               <input
                 type="text"
                 required
                 value={storeName}
                 onChange={(e) => setStoreName(e.target.value)}
-                className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                className="w-full h-10 px-3 text-sm bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-300 mb-1">WhatsApp receptor de pedidos (código país + número)</label>
+              <label className="block text-xs text-[#C8BFA9] mb-1">WhatsApp receptor de pedidos (código país + número)</label>
               <input
                 type="tel"
                 value={whatsappNumber}
                 onChange={(e) => setWhatsappNumber(e.target.value)}
                 placeholder="573001234567"
-                className="w-full h-10 px-3 text-sm font-mono bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                className="w-full h-10 px-3 text-sm font-mono bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs text-slate-300 mb-1">Costo de envío (COP)</label>
+                <label className="block text-xs text-[#C8BFA9] mb-1">Costo de envío (COP)</label>
                 <input
                   type="number"
                   min={0}
                   step={1000}
                   value={shippingFee}
                   onChange={(e) => setShippingFee(e.target.value)}
-                  className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                  className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
                 />
               </div>
               <div>
-                <label className="block text-xs text-slate-300 mb-1">Envío gratis desde (COP)</label>
+                <label className="block text-xs text-[#C8BFA9] mb-1">Envío gratis desde (COP)</label>
                 <input
                   type="number"
                   min={0}
                   step={10000}
                   value={freeShippingThreshold}
                   onChange={(e) => setFreeShippingThreshold(e.target.value)}
-                  className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                  className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
                 />
               </div>
             </div>
-            <label className="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer select-none pt-1">
+            <label className="flex items-start gap-2.5 text-xs text-[#C8BFA9] cursor-pointer select-none pt-1">
               <input
                 type="checkbox"
                 checked={autoSendInvoice}
                 onChange={(e) => setAutoSendInvoice(e.target.checked)}
-                className="mt-0.5 accent-amber-500"
+                className="mt-0.5 accent-[#D4A24C]"
               />
               <span>
                 Abrir envío automático de factura por WhatsApp al completar / entregar un pedido.
@@ -585,7 +585,7 @@ export function SettingsPermissionsView({
               <button
                 type="submit"
                 disabled={savingStore}
-                className="h-10 px-5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer"
+                className="h-10 px-5 rounded-lg bg-[#D4A24C] hover:bg-[#E5B865] text-[#090908] font-bold text-xs cursor-pointer"
               >
                 {savingStore ? 'Guardando...' : 'Guardar configuración'}
               </button>
@@ -597,20 +597,20 @@ export function SettingsPermissionsView({
             </div>
           </form>
 
-          <div className="lg:col-span-5 bg-[#0F172A] border border-slate-800 rounded-xl p-6 space-y-3 h-fit text-xs text-slate-400">
-            <h3 className="text-base font-semibold text-slate-100">Conexión con Supabase</h3>
+          <div className="lg:col-span-5 bg-[#12110F] border border-[#2A241A] rounded-xl p-6 space-y-3 h-fit text-xs text-[#B0A695]">
+            <h3 className="text-base font-semibold text-[#F5EFE4]">Conexión con Supabase</h3>
             <p>
-              Proyecto: <span className="font-mono text-amber-400">{meta.supabaseProjectRef}</span>
+              Proyecto: <span className="font-mono text-[#E5B865]">{meta.supabaseProjectRef}</span>
             </p>
             <p>
               Estado:{' '}
-              <span className="font-semibold text-slate-200">
+              <span className="font-semibold text-[#EAE1D2]">
                 {meta.storageMode === 'supabase' ? 'Supabase PostgreSQL activo' : 'Almacenamiento local temporal'}
               </span>
             </p>
-            <p className="leading-relaxed pt-2 border-t border-slate-800">
+            <p className="leading-relaxed pt-2 border-t border-[#2A241A]">
               Para activar todas las tablas nuevas (usuarios, turnos, egresos, fiados, sedes/zonas, recibos/QR, permisos y auditoría), ejecuta{' '}
-              <span className="font-mono text-slate-200">supabase/schema.sql</span> en el SQL Editor de tu proyecto Supabase.
+              <span className="font-mono text-[#EAE1D2]">supabase/schema.sql</span> en el SQL Editor de tu proyecto Supabase.
             </p>
           </div>
         </div>
@@ -620,71 +620,71 @@ export function SettingsPermissionsView({
       {subTab === 'profile' && (
         <form
           onSubmit={handleSaveProfile}
-          className="max-w-2xl bg-[#0F172A] border border-slate-800 rounded-xl p-6 space-y-4"
+          className="max-w-2xl bg-[#12110F] border border-[#2A241A] rounded-xl p-6 space-y-4"
         >
-          <h3 className="text-base font-semibold text-slate-100">Mi Perfil (Correo, Celular y Contraseña)</h3>
+          <h3 className="text-base font-semibold text-[#F5EFE4]">Mi Perfil (Correo, Celular y Contraseña)</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs text-slate-300 mb-1">Nombre visible</label>
+              <label className="block text-xs text-[#C8BFA9] mb-1">Nombre visible</label>
               <input
                 type="text"
                 value={profileName}
                 onChange={(e) => setProfileName(e.target.value)}
-                className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                className="w-full h-10 px-3 text-sm bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-300 mb-1">Correo electrónico</label>
+              <label className="block text-xs text-[#C8BFA9] mb-1">Correo electrónico</label>
               <input
                 type="email"
                 required
                 value={profileEmail}
                 onChange={(e) => setProfileEmail(e.target.value)}
-                className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                className="w-full h-10 px-3 text-sm bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <label className="block text-xs text-slate-300">Número de celular</label>
+            <label className="block text-xs text-[#C8BFA9]">Número de celular</label>
             <input
               type="tel"
               value={profilePhone}
               onChange={(e) => setProfilePhone(e.target.value)}
               placeholder="573001234567"
-              className="w-full h-10 px-3 text-sm font-mono bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+              className="w-full h-10 px-3 text-sm font-mono bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
             />
             {profilePhone && (
               <p className="text-[11px] font-mono text-emerald-400">
                 {formatWhatsAppDisplay(profilePhone)}
               </p>
             )}
-            <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs text-[#C8BFA9] cursor-pointer">
               <input
                 type="checkbox"
                 checked={syncWhatsApp}
                 onChange={(e) => setSyncWhatsApp(e.target.checked)}
-                className="accent-amber-500"
+                className="accent-[#D4A24C]"
               />
               <span>Usar también como WhatsApp receptor de pedidos</span>
             </label>
           </div>
 
-          <div className="pt-3 border-t border-slate-800 space-y-3">
+          <div className="pt-3 border-t border-[#2A241A] space-y-3">
             <div>
-              <label className="block text-xs text-slate-300 mb-1">Contraseña actual (obligatoria)</label>
+              <label className="block text-xs text-[#C8BFA9] mb-1">Contraseña actual (obligatoria)</label>
               <div className="relative">
                 <input
                   type={showCurrentPw ? 'text' : 'password'}
                   required
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full h-10 pl-3 pr-10 text-sm bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                  className="w-full h-10 pl-3 pr-10 text-sm bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowCurrentPw((v) => !v)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#B0A695] cursor-pointer"
                 >
                   {showCurrentPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -692,31 +692,31 @@ export function SettingsPermissionsView({
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="relative">
-                <label className="block text-xs text-slate-300 mb-1">Nueva contraseña (opc.)</label>
+                <label className="block text-xs text-[#C8BFA9] mb-1">Nueva contraseña (opc.)</label>
                 <input
                   type={showNewPw ? 'text' : 'password'}
                   minLength={newPassword ? 8 : undefined}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Mín. 8 caracteres"
-                  className="w-full h-10 pl-3 pr-10 text-sm bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                  className="w-full h-10 pl-3 pr-10 text-sm bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNewPw((v) => !v)}
-                  className="absolute right-2.5 bottom-2.5 text-slate-400 cursor-pointer"
+                  className="absolute right-2.5 bottom-2.5 text-[#B0A695] cursor-pointer"
                 >
                   {showNewPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
               <div>
-                <label className="block text-xs text-slate-300 mb-1">Confirmar nueva clave</label>
+                <label className="block text-xs text-[#C8BFA9] mb-1">Confirmar nueva clave</label>
                 <input
                   type={showNewPw ? 'text' : 'password'}
                   disabled={!newPassword}
                   value={confirmNewPassword}
                   onChange={(e) => setConfirmNewPassword(e.target.value)}
-                  className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded-lg text-slate-100 disabled:opacity-40"
+                  className="w-full h-10 px-3 text-sm bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4] disabled:opacity-40"
                 />
               </div>
             </div>
@@ -729,7 +729,7 @@ export function SettingsPermissionsView({
             <button
               type="submit"
               disabled={savingProfile}
-              className="h-10 px-5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer"
+              className="h-10 px-5 rounded-lg bg-[#D4A24C] hover:bg-[#E5B865] text-[#090908] font-bold text-xs cursor-pointer"
             >
               {savingProfile ? 'Guardando...' : 'Guardar perfil'}
             </button>

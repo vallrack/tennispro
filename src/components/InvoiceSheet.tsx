@@ -98,7 +98,7 @@ export function InvoiceSheet({ data }: { data: InvoiceSheetData }) {
   }, [receipt.includeQr, receipt.qrBaseUrl, data.invoiceToken]);
 
   return (
-    <div className="bg-white text-[#141414] p-6 sm:p-8 space-y-6">
+    <div className="bg-white text-[#141414] p-6 sm:p-8 space-y-6 border-t-4 border-[#D4A24C] print:border-t-0">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[#E5E5E1]">
         <div className="flex items-start gap-3">
@@ -106,7 +106,7 @@ export function InvoiceSheet({ data }: { data: InvoiceSheetData }) {
             <img
               src={receipt.logoUrl}
               alt={receipt.businessName}
-              className="h-12 w-auto max-w-[96px] object-contain"
+              className="h-12 w-12 rounded-md object-cover border border-[#D4A24C]/40"
             />
           )}
           <div>

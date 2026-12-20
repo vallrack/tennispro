@@ -235,8 +235,8 @@ export function PosView({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold text-amber-400">Caja POS</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="text-xl font-semibold text-[#E5B865]">Caja POS</h2>
+          <p className="text-xs text-[#B0A695]">
             Venta rápida presencial con descuento automático de talla, tirilla térmica y validación QR
           </p>
         </div>
@@ -244,7 +244,7 @@ export function PosView({
           <button
             type="button"
             onClick={onOpenCashTab}
-            className="h-9 px-3.5 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-semibold hover:bg-amber-500/20 cursor-pointer"
+            className="h-9 px-3.5 rounded-lg border border-[#D4A24C]/45 bg-[#D4A24C]/12 text-[#F0CA7D] text-xs font-semibold hover:bg-[#D4A24C]/20 cursor-pointer"
           >
             Sin turno abierto — Abrir caja
           </button>
@@ -260,16 +260,16 @@ export function PosView({
         <div className="xl:col-span-8 space-y-4">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#B0A695] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar tenis por nombre, marca o categoría..."
-                className="w-full h-10 pl-9 pr-3 text-sm bg-[#0F172A] border border-slate-700 rounded-lg text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+                className="w-full h-10 pl-9 pr-3 text-sm bg-[#12110F] border border-[#3A3122] rounded-lg text-[#F5EFE4] placeholder:text-[#8A7F6E] focus:outline-none focus:border-[#D4A24C]"
               />
             </div>
-            <div className="flex items-center gap-1 p-1 bg-[#0F172A] border border-slate-800 rounded-lg overflow-x-auto max-w-full">
+            <div className="flex items-center gap-1 p-1 bg-[#12110F] border border-[#2A241A] rounded-lg overflow-x-auto max-w-full">
               {['Todas', ...categories.map((c) => c.name)].map((cat) => (
                 <button
                   key={cat}
@@ -277,8 +277,8 @@ export function PosView({
                   onClick={() => setSelectedCat(cat)}
                   className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer ${
                     selectedCat === cat
-                      ? 'bg-amber-500 text-slate-950 font-semibold'
-                      : 'text-slate-300 hover:bg-slate-800'
+                      ? 'bg-[#D4A24C] text-[#090908] font-semibold'
+                      : 'text-[#C8BFA9] hover:bg-[#1E1B15]'
                   }`}
                 >
                   {cat}
@@ -288,7 +288,7 @@ export function PosView({
           </div>
 
           {filteredProducts.length === 0 ? (
-            <div className="bg-[#0F172A] border border-slate-800 rounded-xl p-14 text-center text-sm text-slate-400">
+            <div className="bg-[#12110F] border border-[#2A241A] rounded-xl p-14 text-center text-sm text-[#B0A695]">
               No hay productos disponibles para vender en esta vista.
             </div>
           ) : (
@@ -299,10 +299,10 @@ export function PosView({
                 return (
                   <div
                     key={p.id}
-                    className="bg-[#0F172A] border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5 hover:border-slate-700 transition-colors"
+                    className="bg-[#12110F] border border-[#2A241A] rounded-xl p-3 flex flex-col gap-2.5 hover:border-[#3A3122] transition-colors"
                   >
                     <div className="flex gap-3">
-                      <div className="w-16 h-14 rounded-lg overflow-hidden bg-slate-800 shrink-0">
+                      <div className="w-16 h-14 rounded-lg overflow-hidden bg-[#181612] shrink-0">
                         <SafeImage
                           src={getPrimaryImage(p)}
                           alt={p.name}
@@ -311,11 +311,11 @@ export function PosView({
                         />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold text-slate-100 truncate">{p.name}</p>
-                        <p className="text-[11px] text-slate-400 truncate">
+                        <p className="text-xs font-semibold text-[#F5EFE4] truncate">{p.name}</p>
+                        <p className="text-[11px] text-[#B0A695] truncate">
                           {p.brand} · {p.category}
                         </p>
-                        <p className="mt-1 text-sm font-bold text-amber-400 tabular-nums">
+                        <p className="mt-1 text-sm font-bold text-[#E5B865] tabular-nums">
                           {formatCOP(p.price)}
                         </p>
                       </div>
@@ -334,8 +334,8 @@ export function PosView({
                             }
                             className={`px-2 py-0.5 text-[11px] rounded border tabular-nums cursor-pointer ${
                               chosenSize === s.size
-                                ? 'bg-amber-500 text-slate-950 border-amber-500 font-bold'
-                                : 'border-slate-700 text-slate-300 hover:border-slate-500'
+                                ? 'bg-[#D4A24C] text-[#090908] border-[#D4A24C] font-bold'
+                                : 'border-[#3A3122] text-[#C8BFA9] hover:border-[#D4A24C]/65'
                             }`}
                           >
                             {s.size} <span className="opacity-70">({s.stock})</span>
@@ -348,7 +348,7 @@ export function PosView({
                       type="button"
                       disabled={availSizes.length === 0}
                       onClick={() => addToPosCart(p)}
-                      className="mt-auto h-8 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-slate-200 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                      className="mt-auto h-8 rounded-lg bg-[#181612] hover:bg-[#D4A24C] hover:text-[#090908] text-[#EAE1D2] text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     >
                       {availSizes.length === 0 ? 'Agotado' : `+ Agregar talla ${chosenSize}`}
                     </button>
@@ -360,10 +360,10 @@ export function PosView({
         </div>
 
         {/* Cart & Checkout panel */}
-        <div className="xl:col-span-4 bg-[#0F172A] border border-slate-800 rounded-xl p-4 flex flex-col gap-4 h-fit">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-              <ShoppingCart className="w-4 h-4 text-amber-400" />
+        <div className="xl:col-span-4 bg-[#12110F] border border-[#2A241A] rounded-xl p-4 flex flex-col gap-4 h-fit">
+          <div className="flex items-center justify-between border-b border-[#2A241A] pb-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#F5EFE4]">
+              <ShoppingCart className="w-4 h-4 text-[#E5B865]" />
               <span>Ticket actual ({cart.reduce((s, l) => s + l.quantity, 0)})</span>
             </div>
             {cart.length > 0 && (
@@ -378,7 +378,7 @@ export function PosView({
           </div>
 
           {cart.length === 0 ? (
-            <p className="py-8 text-center text-xs text-slate-500">
+            <p className="py-8 text-center text-xs text-[#8A7F6E]">
               Selecciona tenis y talla para armar la venta.
             </p>
           ) : (
@@ -386,29 +386,29 @@ export function PosView({
               {cart.map((line) => (
                 <div
                   key={`${line.productId}-${line.size}`}
-                  className="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800 space-y-2"
+                  className="p-2.5 rounded-lg bg-[#181612]/80 border border-[#2A241A] space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-slate-100 truncate">{line.name}</p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-xs font-semibold text-[#F5EFE4] truncate">{line.name}</p>
+                      <p className="text-[11px] text-[#B0A695]">
                         Talla {line.size} · {formatCOP(line.unitPrice)}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => updateLineQty(line.productId, line.size, -line.quantity)}
-                      className="text-slate-500 hover:text-rose-400 cursor-pointer"
+                      className="text-[#8A7F6E] hover:text-rose-400 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                   <div className="flex items-center justify-between">
-                    <div className="inline-flex items-center border border-slate-700 rounded bg-slate-950 h-7">
+                    <div className="inline-flex items-center border border-[#3A3122] rounded bg-[#090908] h-7">
                       <button
                         type="button"
                         onClick={() => updateLineQty(line.productId, line.size, -1)}
-                        className="w-6 h-full flex items-center justify-center text-slate-200 cursor-pointer"
+                        className="w-6 h-full flex items-center justify-center text-[#EAE1D2] cursor-pointer"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
@@ -418,12 +418,12 @@ export function PosView({
                       <button
                         type="button"
                         onClick={() => updateLineQty(line.productId, line.size, 1)}
-                        className="w-6 h-full flex items-center justify-center text-slate-200 cursor-pointer"
+                        className="w-6 h-full flex items-center justify-center text-[#EAE1D2] cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
                     </div>
-                    <span className="text-xs font-bold text-amber-400 font-mono tabular-nums">
+                    <span className="text-xs font-bold text-[#E5B865] font-mono tabular-nums">
                       {formatCOP(line.unitPrice * line.quantity)}
                     </span>
                   </div>
@@ -433,21 +433,21 @@ export function PosView({
           )}
 
           {/* Customer & Zone */}
-          <div className="space-y-2.5 pt-3 border-t border-slate-800">
+          <div className="space-y-2.5 pt-3 border-t border-[#2A241A]">
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="text"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="Cliente"
-                className="h-9 px-2.5 text-xs bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder:text-slate-500"
+                className="h-9 px-2.5 text-xs bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4] placeholder:text-[#8A7F6E]"
               />
               <input
                 type="tel"
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 placeholder="WhatsApp (opc.)"
-                className="h-9 px-2.5 text-xs font-mono bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder:text-slate-500"
+                className="h-9 px-2.5 text-xs font-mono bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4] placeholder:text-[#8A7F6E]"
               />
             </div>
 
@@ -455,7 +455,7 @@ export function PosView({
               <select
                 value={zoneId}
                 onChange={(e) => setZoneId(e.target.value)}
-                className="w-full h-9 px-2.5 text-xs bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                className="w-full h-9 px-2.5 text-xs bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
               >
                 <option value="">Sede / Zona (opcional)</option>
                 {activeZones.map((z) => (
@@ -467,7 +467,7 @@ export function PosView({
             )}
 
             <div>
-              <p className="text-[11px] font-medium text-slate-400 mb-1.5">Método de pago</p>
+              <p className="text-[11px] font-medium text-[#B0A695] mb-1.5">Método de pago</p>
               <div className="grid grid-cols-3 gap-1.5">
                 {POS_METHODS.map((m) => (
                   <button
@@ -479,8 +479,8 @@ export function PosView({
                     }}
                     className={`h-8 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
                       paymentMethod === m
-                        ? 'bg-amber-500 text-slate-950 border-amber-500'
-                        : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
+                        ? 'bg-[#D4A24C] text-[#090908] border-[#D4A24C]'
+                        : 'bg-[#0D0C0A] text-[#C8BFA9] border-[#3A3122] hover:border-[#D4A24C]/65'
                     }`}
                   >
                     {PAYMENT_METHOD_LABELS[m]}
@@ -498,10 +498,10 @@ export function PosView({
                   value={amountReceived}
                   onChange={(e) => setAmountReceived(e.target.value)}
                   placeholder="Recibido ($)"
-                  className="h-9 px-2.5 text-xs font-mono tabular-nums bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                  className="h-9 px-2.5 text-xs font-mono tabular-nums bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
                 />
                 <div className="text-right text-xs">
-                  <span className="text-slate-400 block text-[10px]">Cambio</span>
+                  <span className="text-[#B0A695] block text-[10px]">Cambio</span>
                   <span className="font-mono font-bold text-emerald-400 tabular-nums">
                     {formatCOP(change)}
                   </span>
@@ -513,7 +513,7 @@ export function PosView({
               <select
                 value={creditAccountId}
                 onChange={(e) => setCreditAccountId(e.target.value)}
-                className="w-full h-9 px-2.5 text-xs bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                className="w-full h-9 px-2.5 text-xs bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
               >
                 <option value="">Selecciona cliente con cuenta fiado...</option>
                 {activeCreditAccounts.map((acc) => (
@@ -529,7 +529,7 @@ export function PosView({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Nota interna (opcional)"
-              className="w-full h-9 px-2.5 text-xs bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder:text-slate-500"
+              className="w-full h-9 px-2.5 text-xs bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4] placeholder:text-[#8A7F6E]"
             />
           </div>
 
@@ -540,10 +540,10 @@ export function PosView({
             </div>
           )}
 
-          <div className="pt-3 border-t border-slate-800 space-y-3">
+          <div className="pt-3 border-t border-[#2A241A] space-y-3">
             <div className="flex items-baseline justify-between">
-              <span className="text-xs text-slate-400">Total a cobrar</span>
-              <span className="text-2xl font-bold text-amber-400 font-mono tabular-nums">
+              <span className="text-xs text-[#B0A695]">Total a cobrar</span>
+              <span className="text-2xl font-bold text-[#E5B865] font-mono tabular-nums">
                 {formatCOP(total)}
               </span>
             </div>
@@ -552,7 +552,7 @@ export function PosView({
               type="button"
               disabled={submitting || cart.length === 0}
               onClick={() => void handleCharge()}
-              className="w-full h-11 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm disabled:opacity-50 cursor-pointer transition-colors"
+              className="w-full h-11 rounded-lg bg-[#D4A24C] hover:bg-[#E5B865] text-[#090908] font-bold text-sm disabled:opacity-50 cursor-pointer transition-colors"
             >
               {submitting ? 'Facturando...' : 'Cobrar y Emitir Factura'}
             </button>

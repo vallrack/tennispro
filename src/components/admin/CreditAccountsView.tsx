@@ -145,14 +145,14 @@ export function CreditAccountsView({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold text-amber-400">Fiados y Cuentas Corrientes</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="text-xl font-semibold text-[#E5B865]">Fiados y Cuentas Corrientes</h2>
+          <p className="text-xs text-[#B0A695]">
             Administra clientes con crédito, ventas fiadas desde Caja POS y registro de abonos
           </p>
         </div>
-        <div className="px-4 py-2 rounded-xl bg-[#0F172A] border border-slate-800 text-right">
-          <p className="text-[11px] text-slate-400">Total por cobrar</p>
-          <p className="text-lg font-bold font-mono text-amber-400 tabular-nums">{formatCOP(totalDebt)}</p>
+        <div className="px-4 py-2 rounded-xl bg-[#12110F] border border-[#2A241A] text-right">
+          <p className="text-[11px] text-[#B0A695]">Total por cobrar</p>
+          <p className="text-lg font-bold font-mono text-[#E5B865] tabular-nums">{formatCOP(totalDebt)}</p>
         </div>
       </div>
 
@@ -160,23 +160,23 @@ export function CreditAccountsView({
         {/* Create account */}
         <form
           onSubmit={handleCreate}
-          className="lg:col-span-4 bg-[#0F172A] border border-slate-800 rounded-xl p-5 space-y-3 h-fit"
+          className="lg:col-span-4 bg-[#12110F] border border-[#2A241A] rounded-xl p-5 space-y-3 h-fit"
         >
-          <h3 className="text-sm font-semibold text-slate-100">Nueva cuenta cliente</h3>
+          <h3 className="text-sm font-semibold text-[#F5EFE4]">Nueva cuenta cliente</h3>
           <input
             type="text"
             required
             value={customerName}
             onChange={(e) => setCustomerName(e.target.value)}
             placeholder="Nombre completo"
-            className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+            className="w-full h-10 px-3 text-sm bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
           />
           <input
             type="tel"
             value={customerPhone}
             onChange={(e) => setCustomerPhone(e.target.value)}
             placeholder="Celular / WhatsApp"
-            className="w-full h-10 px-3 text-sm font-mono bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+            className="w-full h-10 px-3 text-sm font-mono bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
           />
           <div className="grid grid-cols-2 gap-2.5">
             <input
@@ -184,7 +184,7 @@ export function CreditAccountsView({
               value={documentId}
               onChange={(e) => setDocumentId(e.target.value)}
               placeholder="Cédula (opc.)"
-              className="h-10 px-3 text-sm font-mono bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+              className="h-10 px-3 text-sm font-mono bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
             />
             <input
               type="number"
@@ -193,7 +193,7 @@ export function CreditAccountsView({
               value={creditLimit}
               onChange={(e) => setCreditLimit(e.target.value)}
               placeholder="Cupo (0 = libre)"
-              className="h-10 px-3 text-sm font-mono tabular-nums bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+              className="h-10 px-3 text-sm font-mono tabular-nums bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
             />
           </div>
           <input
@@ -201,12 +201,12 @@ export function CreditAccountsView({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Nota (opcional)"
-            className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+            className="w-full h-10 px-3 text-sm bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
           />
           <button
             type="submit"
             disabled={busy}
-            className="w-full h-10 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            className="w-full h-10 rounded-lg bg-[#D4A24C] hover:bg-[#E5B865] text-[#090908] font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Crear cuenta</span>
@@ -216,10 +216,10 @@ export function CreditAccountsView({
         {/* Accounts list & detail */}
         <div className="lg:col-span-8 space-y-4">
           {accounts.length === 0 ? (
-            <div className="bg-[#0F172A] border border-slate-800 rounded-xl py-16 text-center space-y-2">
-              <CreditCard className="w-8 h-8 text-slate-600 mx-auto" />
-              <p className="text-sm font-medium text-slate-200">Sin cuentas de fiado</p>
-              <p className="text-xs text-slate-500">Crea una cuenta para habilitar ventas a crédito en Caja POS.</p>
+            <div className="bg-[#12110F] border border-[#2A241A] rounded-xl py-16 text-center space-y-2">
+              <CreditCard className="w-8 h-8 text-[#6E6556] mx-auto" />
+              <p className="text-sm font-medium text-[#EAE1D2]">Sin cuentas de fiado</p>
+              <p className="text-xs text-[#8A7F6E]">Crea una cuenta para habilitar ventas a crédito en Caja POS.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -230,14 +230,14 @@ export function CreditAccountsView({
                   <div
                     key={acc.id}
                     onClick={() => setSelectedId(acc.id)}
-                    className={`bg-[#0F172A] border rounded-xl p-4 cursor-pointer transition-colors space-y-2.5 ${
-                      isSelected ? 'border-amber-500' : 'border-slate-800 hover:border-slate-700'
+                    className={`bg-[#12110F] border rounded-xl p-4 cursor-pointer transition-colors space-y-2.5 ${
+                      isSelected ? 'border-[#D4A24C]' : 'border-[#2A241A] hover:border-[#3A3122]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-semibold text-slate-100">{acc.customerName}</p>
-                        <p className="text-[11px] font-mono text-slate-400">
+                        <p className="text-sm font-semibold text-[#F5EFE4]">{acc.customerName}</p>
+                        <p className="text-[11px] font-mono text-[#B0A695]">
                           {acc.customerPhone || 'Sin celular'}
                           {acc.documentId ? ` · CC ${acc.documentId}` : ''}
                         </p>
@@ -248,23 +248,23 @@ export function CreditAccountsView({
                           e.stopPropagation();
                           void handleDelete(acc);
                         }}
-                        className="text-slate-500 hover:text-rose-400 p-1 cursor-pointer"
+                        className="text-[#8A7F6E] hover:text-rose-400 p-1 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                     <div className="flex items-baseline justify-between">
-                      <span className="text-[11px] text-slate-400">Saldo pendiente</span>
+                      <span className="text-[11px] text-[#B0A695]">Saldo pendiente</span>
                       <span className={`text-base font-bold font-mono tabular-nums ${acc.balance > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
                         {formatCOP(acc.balance)}
                       </span>
                     </div>
                     {acc.creditLimit > 0 && (
                       <div className="space-y-1">
-                        <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                          <div className="h-full bg-amber-500 rounded-full" style={{ width: `${pct}%` }} />
+                        <div className="h-1.5 bg-[#181612] rounded-full overflow-hidden">
+                          <div className="h-full bg-[#D4A24C] rounded-full" style={{ width: `${pct}%` }} />
                         </div>
-                        <p className="text-[10px] text-slate-500 font-mono tabular-nums">
+                        <p className="text-[10px] text-[#8A7F6E] font-mono tabular-nums">
                           Cupo: {formatCOP(acc.creditLimit)}
                         </p>
                       </div>
@@ -276,8 +276,8 @@ export function CreditAccountsView({
           )}
 
           {selectedAccount && (
-            <div className="bg-[#0F172A] border border-slate-800 rounded-xl p-5 space-y-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
+            <div className="bg-[#12110F] border border-[#2A241A] rounded-xl p-5 space-y-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#F5EFE4]">
                 <Wallet className="w-4 h-4 text-emerald-400" />
                 <span>Movimientos y abonos — {selectedAccount.customerName}</span>
               </div>
@@ -291,12 +291,12 @@ export function CreditAccountsView({
                   value={payAmount}
                   onChange={(e) => setPayAmount(e.target.value)}
                   placeholder="Valor abono ($)"
-                  className="h-9 px-3 text-xs font-mono tabular-nums bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                  className="h-9 px-3 text-xs font-mono tabular-nums bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
                 />
                 <select
                   value={payMethod}
                   onChange={(e) => setPayMethod(e.target.value)}
-                  className="h-9 px-3 text-xs bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                  className="h-9 px-3 text-xs bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
                 >
                   <option value="efectivo">Efectivo</option>
                   <option value="nequi">Nequi</option>
@@ -307,7 +307,7 @@ export function CreditAccountsView({
                   value={payNote}
                   onChange={(e) => setPayNote(e.target.value)}
                   placeholder="Referencia (opc.)"
-                  className="h-9 px-3 text-xs bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                  className="h-9 px-3 text-xs bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
                 />
                 <button
                   type="submit"
@@ -318,17 +318,17 @@ export function CreditAccountsView({
                 </button>
               </form>
 
-              <div className="divide-y divide-slate-800/80 text-xs max-h-60 overflow-y-auto">
+              <div className="divide-y divide-[#2A241A] text-xs max-h-60 overflow-y-auto">
                 {accountTxs.length === 0 ? (
-                  <p className="py-6 text-center text-slate-500">Sin movimientos registrados.</p>
+                  <p className="py-6 text-center text-[#8A7F6E]">Sin movimientos registrados.</p>
                 ) : (
                   accountTxs.map((tx) => (
                     <div key={tx.id} className="py-2.5 flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-slate-100 font-medium">
+                        <p className="text-[#F5EFE4] font-medium">
                           {tx.type === 'abono' ? 'Abono' : 'Cargo'} · {tx.note || tx.orderNumber}
                         </p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-[#8A7F6E]">
                           {formatDateTimeCO(tx.createdAt)} · {tx.createdByName}
                           {tx.paymentMethod ? ` · ${tx.paymentMethod}` : ''}
                         </p>

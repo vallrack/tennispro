@@ -260,9 +260,12 @@ export interface ReceiptSettings {
   printerWidth: '58mm' | '80mm';
 }
 
-export function getDefaultReceiptSettings(storeName = 'TerlichesOnlineStore'): ReceiptSettings {
+export const BRAND_LOGO_URL = '/assets/aistudio/TER_5b3284e9.jpg';
+export const DEFAULT_STORE_NAME = 'Terliches Online Store';
+
+export function getDefaultReceiptSettings(storeName = DEFAULT_STORE_NAME): ReceiptSettings {
   return {
-    logoUrl: '',
+    logoUrl: BRAND_LOGO_URL,
     businessName: storeName,
     subtitle: 'Tienda de Tenis — Sistema POS',
     taxId: '',
@@ -466,8 +469,6 @@ export function formatWhatsAppDisplay(phone: string): string {
   }
   return `+${digits}`;
 }
-
-export const DEFAULT_STORE_NAME = 'TerlichesOnlineStore';
 
 export function buildOrderWhatsAppMessage(order: Order, storeName = DEFAULT_STORE_NAME): string {
   const lines = [

@@ -97,15 +97,15 @@ export function ReceiptsQrView({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold text-amber-400">Gestión de Recibos y Facturas</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="text-xl font-semibold text-[#E5B865]">Gestión de Recibos y Facturas</h2>
+          <p className="text-xs text-[#B0A695]">
             Personaliza logo, NIT, dirección, teléfonos y código QR de validación de pago en todos los tickets
           </p>
         </div>
         <button
           type="button"
           onClick={() => window.print()}
-          className="h-9 px-4 rounded-lg border border-slate-700 bg-[#0F172A] hover:border-amber-500 text-amber-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          className="h-9 px-4 rounded-lg border border-[#3A3122] bg-[#12110F] hover:border-[#D4A24C] text-[#F0CA7D] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
         >
           <Printer className="w-3.5 h-3.5" />
           <span>Imprimir Muestra</span>
@@ -115,19 +115,19 @@ export function ReceiptsQrView({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <form
           onSubmit={handleSave}
-          className="no-print xl:col-span-7 bg-[#0F172A] border border-slate-800 rounded-xl p-6 space-y-5"
+          className="no-print xl:col-span-7 bg-[#12110F] border border-[#2A241A] rounded-xl p-6 space-y-5"
         >
           {/* Logo upload */}
           <div className="space-y-2.5">
-            <p className="text-xs font-semibold text-slate-200">
+            <p className="text-xs font-semibold text-[#EAE1D2]">
               Logo del Establecimiento (para cabecera del ticket)
             </p>
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
-              <div className="w-24 h-16 rounded-lg bg-white flex items-center justify-center overflow-hidden shrink-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3.5 rounded-xl bg-[#181612]/80 border border-[#2A241A]">
+              <div className="w-24 h-16 rounded-lg bg-[#0B0A08] border border-[#2A241A] flex items-center justify-center overflow-hidden shrink-0">
                 {draft.logoUrl ? (
                   <img src={draft.logoUrl} alt="Logo" className="max-h-full max-w-full object-contain" />
                 ) : (
-                  <span className="text-[11px] text-slate-500">Sin logo</span>
+                  <span className="text-[11px] text-[#8A7F6E]">Sin logo</span>
                 )}
               </div>
               <div className="flex-1 space-y-2">
@@ -136,7 +136,7 @@ export function ReceiptsQrView({
                     type="button"
                     disabled={uploadingLogo}
                     onClick={() => fileRef.current?.click()}
-                    className="h-8 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                    className="h-8 px-3 rounded-lg bg-[#D4A24C] hover:bg-[#E5B865] text-[#090908] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Upload className="w-3.5 h-3.5" />
                     <span>{uploadingLogo ? 'Subiendo...' : 'Subir Logo'}</span>
@@ -163,7 +163,7 @@ export function ReceiptsQrView({
                   value={draft.logoUrl}
                   onChange={(e) => setDraft((p) => ({ ...p, logoUrl: e.target.value }))}
                   placeholder="O pega la URL pública del logo (https://...)"
-                  className="w-full h-9 px-3 text-xs bg-slate-950 border border-slate-700 rounded-lg text-slate-100 placeholder:text-slate-500"
+                  className="w-full h-9 px-3 text-xs bg-[#090908] border border-[#3A3122] rounded-lg text-[#F5EFE4] placeholder:text-[#8A7F6E]"
                 />
               </div>
             </div>
@@ -171,74 +171,74 @@ export function ReceiptsQrView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs text-slate-300 mb-1.5">Nombre del Negocio</label>
+              <label className="block text-xs text-[#C8BFA9] mb-1.5">Nombre del Negocio</label>
               <input
                 type="text"
                 required
                 value={draft.businessName}
                 onChange={(e) => setDraft((p) => ({ ...p, businessName: e.target.value }))}
-                className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                className="w-full h-10 px-3 text-sm bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-300 mb-1.5">Subtítulo / Eslogan</label>
+              <label className="block text-xs text-[#C8BFA9] mb-1.5">Subtítulo / Eslogan</label>
               <input
                 type="text"
                 value={draft.subtitle}
                 onChange={(e) => setDraft((p) => ({ ...p, subtitle: e.target.value }))}
-                className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                className="w-full h-10 px-3 text-sm bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-300 mb-1.5">NIT / RUT / Documento</label>
+              <label className="block text-xs text-[#C8BFA9] mb-1.5">NIT / RUT / Documento</label>
               <input
                 type="text"
                 value={draft.taxId}
                 onChange={(e) => setDraft((p) => ({ ...p, taxId: e.target.value }))}
                 placeholder="Ej: 901.234.567-8"
-                className="w-full h-10 px-3 text-sm font-mono bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                className="w-full h-10 px-3 text-sm font-mono bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-300 mb-1.5">Teléfonos / WhatsApp</label>
+              <label className="block text-xs text-[#C8BFA9] mb-1.5">Teléfonos / WhatsApp</label>
               <input
                 type="text"
                 value={draft.phones}
                 onChange={(e) => setDraft((p) => ({ ...p, phones: e.target.value }))}
                 placeholder="Ej: 300 123 4567"
-                className="w-full h-10 px-3 text-sm font-mono bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                className="w-full h-10 px-3 text-sm font-mono bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs text-slate-300 mb-1.5">Dirección del Local</label>
+            <label className="block text-xs text-[#C8BFA9] mb-1.5">Dirección del Local</label>
             <input
               type="text"
               value={draft.address}
               onChange={(e) => setDraft((p) => ({ ...p, address: e.target.value }))}
               placeholder="Ej: Calle 10 # 45-20, Centro"
-              className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+              className="w-full h-10 px-3 text-sm bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs text-slate-300 mb-1.5">Mensaje de Despedida</label>
+              <label className="block text-xs text-[#C8BFA9] mb-1.5">Mensaje de Despedida</label>
               <input
                 type="text"
                 value={draft.farewellMessage}
                 onChange={(e) => setDraft((p) => ({ ...p, farewellMessage: e.target.value }))}
-                className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                className="w-full h-10 px-3 text-sm bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-300 mb-1.5">Nota Legal (Pie de Ticket)</label>
+              <label className="block text-xs text-[#C8BFA9] mb-1.5">Nota Legal (Pie de Ticket)</label>
               <input
                 type="text"
                 value={draft.legalNote}
                 onChange={(e) => setDraft((p) => ({ ...p, legalNote: e.target.value }))}
-                className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded-lg text-slate-100"
+                className="w-full h-10 px-3 text-sm bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
               />
             </div>
           </div>
@@ -257,14 +257,14 @@ export function ReceiptsQrView({
                   <QrCode className="w-3.5 h-3.5" />
                   <span>Incluir Código QR para validar estado de la factura</span>
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-300">
+                <p className="mt-0.5 text-[11px] text-[#C8BFA9]">
                   Al escanear el QR del recibo con cualquier celular, muestra al instante si la factura está{' '}
                   <strong>Pagada</strong>, <strong>Pendiente</strong> o <strong>Anulada</strong> y su detalle.
                 </p>
               </div>
             </label>
             <div>
-              <label className="block text-[11px] text-slate-300 mb-1">
+              <label className="block text-[11px] text-[#C8BFA9] mb-1">
                 Dominio base del QR (dejar vacío para usar automático)
               </label>
               <input
@@ -272,7 +272,7 @@ export function ReceiptsQrView({
                 value={draft.qrBaseUrl}
                 onChange={(e) => setDraft((p) => ({ ...p, qrBaseUrl: e.target.value }))}
                 placeholder="https://tu-dominio.com"
-                className="w-full h-9 px-3 text-xs font-mono bg-slate-950 border border-slate-700 rounded-lg text-slate-100"
+                className="w-full h-9 px-3 text-xs font-mono bg-[#090908] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
               />
             </div>
           </div>
@@ -287,7 +287,7 @@ export function ReceiptsQrView({
             <button
               type="submit"
               disabled={saving}
-              className="h-10 px-6 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer"
+              className="h-10 px-6 rounded-lg bg-[#D4A24C] hover:bg-[#E5B865] text-[#090908] font-bold text-xs cursor-pointer"
             >
               {saving ? 'Guardando...' : 'Guardar Diseño de Recibo'}
             </button>
@@ -301,12 +301,12 @@ export function ReceiptsQrView({
         </form>
 
         {/* Live Thermal Preview */}
-        <div className="xl:col-span-5 bg-[#0F172A] border border-slate-800 rounded-xl p-5 space-y-4 print-only-sheet">
+        <div className="xl:col-span-5 bg-[#12110F] border border-[#2A241A] rounded-xl p-5 space-y-4 print-only-sheet">
           <div className="no-print flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#C8BFA9]">
               Vista previa térmica
             </p>
-            <div className="flex items-center gap-1 p-0.5 bg-slate-900 border border-slate-700 rounded-lg">
+            <div className="flex items-center gap-1 p-0.5 bg-[#0D0C0A] border border-[#3A3122] rounded-lg">
               {(['58mm', '80mm'] as const).map((w) => (
                 <button
                   key={w}
@@ -314,8 +314,8 @@ export function ReceiptsQrView({
                   onClick={() => setDraft((p) => ({ ...p, printerWidth: w }))}
                   className={`px-3 py-1 rounded text-xs font-semibold cursor-pointer ${
                     draft.printerWidth === w
-                      ? 'bg-amber-500 text-slate-950'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-[#D4A24C] text-[#090908]'
+                      : 'text-[#B0A695] hover:text-[#EAE1D2]'
                   }`}
                 >
                   {w}
@@ -324,7 +324,7 @@ export function ReceiptsQrView({
             </div>
           </div>
 
-          <div className="bg-[#090E1A] rounded-xl py-6 px-3 border border-slate-800/80 print-only-sheet">
+          <div className="bg-[#090908] rounded-xl py-6 px-3 border border-[#2A241A] print-only-sheet">
             <ThermalReceipt
               receipt={draft}
               data={{

@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { AlertCircle, Lock } from 'lucide-react';
-import type { AdminUser, BackendMeta } from '../types/store';
+import { BRAND_LOGO_URL, DEFAULT_STORE_NAME, type AdminUser, type BackendMeta } from '../types/store';
 
 interface AdminAuthViewProps {
   onAuthenticated: (token: string, user: AdminUser, meta: BackendMeta) => void;
@@ -27,9 +27,7 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
     let active = true;
     fetch('/api/admin/auth-status')
       .then(async (res) => {
-        if (!res.ok) {
-          throw new Error('HTTP error');
-        }
+        if (!res.ok) throw new Error('HTTP error');
         return res.json();
       })
       .then((data) => {
@@ -89,30 +87,46 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
 
   if (loadingStatus) {
     return (
-      <div className="max-w-md mx-auto py-24 px-6 text-center text-sm text-[#61615C]">
+      <div className="max-w-md mx-auto py-24 px-6 text-center text-sm text-[#B0A695]">
         Verificando acceso seguro...
       </div>
     );
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 sm:px-6 py-16 sm:py-24">
-      <div className="bg-white border border-[#E5E5E1] rounded-xl p-7 sm:p-8">
-        <div className="w-10 h-10 rounded-lg bg-[#F2F2EF] flex items-center justify-center text-[#141414] mb-5">
-          <Lock className="w-5 h-5" />
+    <div className="max-w-md mx-auto px-4 sm:px-6 py-16 sm:py-20">
+      <div className="bg-[#12110F] border border-[#2A241A] rounded-xl p-7 sm:p-8 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+        <div className="flex items-center gap-3.5 mb-6">
+          <img
+            src={BRAND_LOGO_URL}
+            alt={DEFAULT_STORE_NAME}
+            className="w-14 h-14 rounded-lg object-cover border border-[#D4A24C]/55 shadow-[0_0_24px_rgba(212,162,76,0.2)] shrink-0"
+          />
+          <div>
+            <p
+              className="text-base font-semibold text-[#F5EFE4] leading-tight"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {DEFAULT_STORE_NAME}
+            </p>
+            <p className="text-[11px] text-[#D4A24C] inline-flex items-center gap-1 mt-0.5">
+              <Lock className="w-3 h-3" />
+              <span>Acceso Sistema POS</span>
+            </p>
+          </div>
         </div>
 
-        <h1 className="text-2xl font-semibold tracking-tight text-[#141414]">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#F5EFE4]">
           {needsSetup ? 'Configurar administrador' : 'Panel de administración'}
         </h1>
-        <p className="mt-2 text-sm text-[#52524E] leading-relaxed">
+        <p className="mt-2 text-sm text-[#B0A695] leading-relaxed">
           {needsSetup
-            ? 'Crea por única vez el correo y contraseña para proteger la gestión de inventario y pedidos.'
-            : 'Inicia sesión con tu cuenta administradora para gestionar tenis, stock y pedidos en tiempo real.'}
+            ? 'Crea por única vez el correo y contraseña para proteger la gestión de inventario, POS y pedidos.'
+            : 'Inicia sesión con tu cuenta para gestionar tenis, stock, ventas POS, facturas y reportes en tiempo real.'}
         </p>
 
         {error && (
-          <div className="mt-5 p-3 rounded-md bg-[#FDECEA] border border-[#F3C6C1] text-xs text-[#8C2D25] flex items-start gap-2">
+          <div className="mt-5 p-3 rounded-md bg-[#2A1412] border border-[#8C2D25]/60 text-xs text-[#F2B5AE] flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -123,7 +137,7 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
             <div>
               <label
                 htmlFor="admin-name"
-                className="block text-xs font-medium text-[#3A3A36] mb-1.5"
+                className="block text-xs font-medium text-[#D6CBB8] mb-1.5"
               >
                 Nombre visible (opcional)
               </label>
@@ -134,7 +148,7 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ej. Super Admin"
-                className="w-full h-10 px-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+                className="w-full h-10 px-3 text-sm bg-[#090908] border border-[#332B1E] text-[#F5EFE4] placeholder:text-[#6E6556] rounded-md focus:outline-none focus:border-[#D4A24C]"
               />
             </div>
           )}
@@ -142,7 +156,7 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
           <div>
             <label
               htmlFor="admin-email"
-              className="block text-xs font-medium text-[#3A3A36] mb-1.5"
+              className="block text-xs font-medium text-[#D6CBB8] mb-1.5"
             >
               Correo electrónico
             </label>
@@ -153,8 +167,8 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@tutienda.com"
-              className="w-full h-10 px-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+              placeholder="admin@terliches.com"
+              className="w-full h-10 px-3 text-sm bg-[#090908] border border-[#332B1E] text-[#F5EFE4] placeholder:text-[#6E6556] rounded-md focus:outline-none focus:border-[#D4A24C]"
             />
           </div>
 
@@ -162,7 +176,7 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
             <div>
               <label
                 htmlFor="admin-phone"
-                className="block text-xs font-medium text-[#3A3A36] mb-1.5"
+                className="block text-xs font-medium text-[#D6CBB8] mb-1.5"
               >
                 Número de celular (opcional)
               </label>
@@ -173,7 +187,7 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="Ej. 573001234567"
-                className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+                className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#090908] border border-[#332B1E] text-[#F5EFE4] placeholder:text-[#6E6556] rounded-md focus:outline-none focus:border-[#D4A24C]"
               />
             </div>
           )}
@@ -181,7 +195,7 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
           <div>
             <label
               htmlFor="admin-password"
-              className="block text-xs font-medium text-[#3A3A36] mb-1.5"
+              className="block text-xs font-medium text-[#D6CBB8] mb-1.5"
             >
               Contraseña
             </label>
@@ -194,7 +208,7 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={needsSetup ? 'Mínimo 8 caracteres' : '••••••••'}
-              className="w-full h-10 px-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+              className="w-full h-10 px-3 text-sm bg-[#090908] border border-[#332B1E] text-[#F5EFE4] placeholder:text-[#6E6556] rounded-md focus:outline-none focus:border-[#D4A24C]"
             />
           </div>
 
@@ -202,7 +216,7 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
             <div>
               <label
                 htmlFor="admin-password-confirm"
-                className="block text-xs font-medium text-[#3A3A36] mb-1.5"
+                className="block text-xs font-medium text-[#D6CBB8] mb-1.5"
               >
                 Confirmar contraseña
               </label>
@@ -215,7 +229,7 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repite la contraseña"
-                className="w-full h-10 px-3 text-sm bg-[#F8F8F6] border border-[#D4D4CE] rounded-md focus:outline-none focus:bg-white focus:border-[#141414]"
+                className="w-full h-10 px-3 text-sm bg-[#090908] border border-[#332B1E] text-[#F5EFE4] placeholder:text-[#6E6556] rounded-md focus:outline-none focus:border-[#D4A24C]"
               />
             </div>
           )}
@@ -223,7 +237,7 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full h-11 bg-[#141414] text-white text-sm font-semibold rounded-md hover:bg-[#2A2A28] disabled:opacity-60 transition-colors cursor-pointer"
+            className="gold-action w-full h-11 text-sm font-semibold rounded-md disabled:opacity-60 transition-colors cursor-pointer"
           >
             {submitting
               ? 'Verificando...'
@@ -233,9 +247,9 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
           </button>
         </form>
 
-        <p className="mt-6 pt-5 border-t border-[#E5E5E1] text-xs text-[#61615C]">
+        <p className="mt-6 pt-5 border-t border-[#2A241A] text-xs text-[#B0A695]">
           Proyecto Supabase vinculado:{' '}
-          <span className="font-mono text-[#141414]">{meta.supabaseProjectRef}</span>
+          <span className="font-mono text-[#E5B865]">{meta.supabaseProjectRef}</span>
         </p>
       </div>
     </div>

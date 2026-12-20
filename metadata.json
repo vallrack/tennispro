@@ -1,6 +1,6 @@
 {
-  "name": "TerlichesOnlineStore",
-  "description": "Tienda de tenis TerlichesOnlineStore con catálogo en tiempo real, carrito con validación de stock y precios, pedidos por WhatsApp, facturación automática, panel de administración protegido e integración con Supabase.",
+  "name": "Terliches Online Store",
+  "description": "Terliches Online Store: tienda de tenis con catálogo en tiempo real, carrito con validación de stock y precios, pedidos por WhatsApp, sistema POS, facturación con QR y panel de administración conectado a Supabase.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

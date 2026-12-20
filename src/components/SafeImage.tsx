@@ -16,11 +16,11 @@ export function SafeImage({ src, alt, className = '', containerClassName = '' }:
   if (!validSrc) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#EFEFED] text-[#7A7A75] select-none ${containerClassName}`}
+        className={`flex flex-col items-center justify-center bg-[#181612] text-[#B0A695] select-none ${containerClassName}`}
         role="img"
         aria-label={alt}
       >
-        <Footprints className="w-8 h-8 stroke-[1.5] mb-2 opacity-60" />
+        <Footprints className="w-8 h-8 stroke-[1.5] mb-2 text-[#D4A24C]/60" />
         <span className="text-xs px-4 text-center line-clamp-2">{alt}</span>
       </div>
     );

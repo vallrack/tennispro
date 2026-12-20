@@ -109,29 +109,31 @@ export function InvoiceModal({
       aria-label={`Factura ${order.invoiceNumber || order.orderNumber}`}
     >
       <div
-        className="animate-modal-settle print-only-sheet w-full h-full sm:h-auto sm:max-h-[92vh] sm:max-w-3xl bg-white sm:rounded-xl flex flex-col shadow-2xl overflow-hidden"
+        className="animate-modal-settle print-only-sheet w-full h-full sm:h-auto sm:max-h-[92vh] sm:max-w-3xl bg-[#12110F] border border-[#2A241A] sm:rounded-xl flex flex-col shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
-        <div className="no-print px-6 h-14 border-b border-[#E5E5E1] flex items-center justify-between gap-3 shrink-0 bg-[#F8F8F6]">
+        <div className="no-print px-6 h-14 border-b border-[#2A241A] flex items-center justify-between gap-3 shrink-0 bg-[#0D0C0A]">
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-[#141414] truncate">
+            <h2 className="text-sm font-semibold text-[#F5EFE4] truncate">
               Factura {order.invoiceNumber || order.orderNumber}
             </h2>
             {autoTriggerWhatsApp && whatsappUrl && (
-              <p className="text-[11px] text-[#15693A]">
+              <p className="text-[11px] text-[#5FD195]">
                 Se intentó abrir WhatsApp automáticamente. Si fue bloqueado, pulsa el botón verde.
               </p>
             )}
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <div className="flex items-center gap-0.5 p-0.5 bg-[#EAEAE5] rounded-md text-[11px]">
+            <div className="flex items-center gap-0.5 p-0.5 bg-[#181612] border border-[#2A241A] rounded-md text-[11px]">
               <button
                 type="button"
                 onClick={() => setMode('standard')}
-                className={`px-2.5 py-1 rounded font-medium cursor-pointer ${
-                  mode === 'standard' ? 'bg-white text-[#141414] shadow-xs' : 'text-[#52524E]'
+                className={`px-2.5 py-1 rounded font-medium cursor-pointer transition-colors ${
+                  mode === 'standard'
+                    ? 'bg-[#D4A24C] text-[#090908] font-semibold'
+                    : 'text-[#B0A695] hover:text-[#E5B865]'
                 }`}
               >
                 PDF / Carta
@@ -139,8 +141,10 @@ export function InvoiceModal({
               <button
                 type="button"
                 onClick={() => setMode('thermal')}
-                className={`px-2.5 py-1 rounded font-medium cursor-pointer ${
-                  mode === 'thermal' ? 'bg-white text-[#141414] shadow-xs' : 'text-[#52524E]'
+                className={`px-2.5 py-1 rounded font-medium cursor-pointer transition-colors ${
+                  mode === 'thermal'
+                    ? 'bg-[#D4A24C] text-[#090908] font-semibold'
+                    : 'text-[#B0A695] hover:text-[#E5B865]'
                 }`}
               >
                 Tirilla ({settings.receipt.printerWidth})
@@ -151,7 +155,7 @@ export function InvoiceModal({
               type="button"
               onClick={onClose}
               aria-label="Cerrar factura"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#52524E] hover:bg-[#EAEAE5] cursor-pointer"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-[#B0A695] hover:text-[#E5B865] hover:bg-[#181612] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -161,7 +165,7 @@ export function InvoiceModal({
         {/* Printable Content */}
         <div
           className={`flex-1 overflow-y-auto print-only-sheet ${
-            mode === 'thermal' ? 'bg-[#0F172A] py-8 px-4' : 'bg-white'
+            mode === 'thermal' ? 'bg-[#12110F] py-8 px-4' : 'bg-white'
           }`}
         >
           {mode === 'thermal' ? (
@@ -191,12 +195,12 @@ export function InvoiceModal({
         </div>
 
         {/* Action footer */}
-        <div className="no-print px-6 py-4 border-t border-[#E5E5E1] bg-[#F8F8F6] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="no-print px-6 py-4 border-t border-[#2A241A] bg-[#0D0C0A] flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => window.print()}
-              className="h-9 px-3.5 inline-flex items-center gap-1.5 text-xs font-semibold border border-[#D4D4CE] bg-white text-[#141414] rounded-md hover:border-[#141414] cursor-pointer"
+              className="h-9 px-3.5 inline-flex items-center gap-1.5 text-xs font-semibold border border-[#3A3122] bg-[#181612] text-[#F5EFE4] rounded-md hover:border-[#D4A24C] hover:text-[#E5B865] transition-colors cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Imprimir</span>
@@ -206,12 +210,12 @@ export function InvoiceModal({
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="h-9 px-3.5 inline-flex items-center gap-1.5 text-xs font-medium border border-[#D4D4CE] bg-white text-[#141414] rounded-md hover:border-[#141414] cursor-pointer"
+                className="h-9 px-3.5 inline-flex items-center gap-1.5 text-xs font-medium border border-[#3A3122] bg-[#181612] text-[#F5EFE4] rounded-md hover:border-[#D4A24C] hover:text-[#E5B865] transition-colors cursor-pointer"
               >
                 {copiedLink ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#15693A]" />
-                    <span className="text-[#15693A]">Enlace copiado</span>
+                    <Check className="w-3.5 h-3.5 text-[#5FD195]" />
+                    <span className="text-[#5FD195]">Enlace copiado</span>
                   </>
                 ) : (
                   <>
@@ -225,12 +229,12 @@ export function InvoiceModal({
             <button
               type="button"
               onClick={handleCopyText}
-              className="h-9 px-3.5 inline-flex items-center gap-1.5 text-xs font-medium border border-[#D4D4CE] bg-white text-[#141414] rounded-md hover:border-[#141414] cursor-pointer"
+              className="h-9 px-3.5 inline-flex items-center gap-1.5 text-xs font-medium border border-[#3A3122] bg-[#181612] text-[#F5EFE4] rounded-md hover:border-[#D4A24C] hover:text-[#E5B865] transition-colors cursor-pointer"
             >
               {copiedText ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-[#15693A]" />
-                  <span className="text-[#15693A]">Resumen copiado</span>
+                  <Check className="w-3.5 h-3.5 text-[#5FD195]" />
+                  <span className="text-[#5FD195]">Resumen copiado</span>
                 </>
               ) : (
                 <>
@@ -247,7 +251,7 @@ export function InvoiceModal({
                 href={invoiceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-9 px-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#52524E] hover:text-[#141414]"
+                className="h-9 px-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#B0A695] hover:text-[#E5B865]"
               >
                 <span>Abrir vista cliente</span>
                 <ExternalLink className="w-3.5 h-3.5" />
