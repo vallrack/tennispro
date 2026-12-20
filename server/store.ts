@@ -38,6 +38,7 @@ const DEFAULT_SUPABASE_URL = `https://${SUPABASE_PROJECT_REF}.supabase.co`;
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const STORE_FILE = path.join(DATA_DIR, 'store.json');
 export const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
+const IS_VERCEL = Boolean(process.env.VERCEL);
 
 interface LocalAdminRecord {
   id?: string;
@@ -130,6 +131,7 @@ function normalizeReceipt(raw: unknown, storeName: string): ReceiptSettings {
 }
 
 function ensureDirectories(): void {
+  if (IS_VERCEL) return;
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
@@ -318,7 +320,9 @@ function mapOrderFromDb(row: DbOrderRow): Order {
 let localDb: LocalDatabase = loadLocalDb();
 
 function loadLocalDb(): LocalDatabase {
-  ensureDirectories();
+  if (!IS_VERCEL) {
+    ensureDirectories();
+  }
   if (fs.existsSync(STORE_FILE)) {
     try {
       const raw = fs.readFileSync(STORE_FILE, 'utf-8');
@@ -425,6 +429,7 @@ function loadLocalDb(): LocalDatabase {
 }
 
 function saveLocalDb(db: LocalDatabase): void {
+  if (IS_VERCEL) return;
   ensureDirectories();
   const tmpFile = `${STORE_FILE}.tmp`;
   fs.writeFileSync(tmpFile, JSON.stringify(db, null, 2), 'utf-8');
@@ -3523,6 +3528,12 @@ export async function saveUploadedImage(dataUrl: string): Promise<{ url: string 
         return { url: pub.publicUrl };
       }
     }
+  }
+
+  if (IS_VERCEL) {
+    throw new Error(
+      'En Vercel debes configurar Supabase Storage (SUPABASE_SERVICE_ROLE_KEY y bucket "sneaker-images") para subir fotos.'
+    );
   }
 
   ensureDirectories();
