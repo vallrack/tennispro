@@ -219,6 +219,7 @@ export interface CartItem {
   name: string;
   brand: string;
   size: string;
+  color?: string;
   quantity: number;
   unitPrice: number;
   image: string;
@@ -229,6 +230,7 @@ export interface OrderItem {
   name: string;
   brand: string;
   size: string;
+  color?: string;
   quantity: number;
   unitPrice: number;
   unitCost?: number;
@@ -511,7 +513,7 @@ export function buildOrderWhatsAppMessage(order: Order, storeName = DEFAULT_STOR
     `*Detalle del pedido:*`,
     ...order.items.map(
       (item) =>
-        `• ${item.name} (Talla ${item.size}) x${item.quantity} — ${formatCOP(
+        `• ${item.name} (Talla ${item.size}${item.color ? ` · ${item.color}` : ''}) x${item.quantity} — ${formatCOP(
           item.unitPrice * item.quantity
         )}`
     ),
@@ -591,7 +593,7 @@ export function buildInvoiceWhatsAppMessage(
     ``,
     ...order.items.map(
       (item) =>
-        `• ${item.name} (Talla ${item.size}) x${item.quantity} — ${formatCOP(
+        `• ${item.name} (Talla ${item.size}${item.color ? ` · ${item.color}` : ''}) x${item.quantity} — ${formatCOP(
           item.unitPrice * item.quantity
         )}`
     ),

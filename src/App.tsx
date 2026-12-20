@@ -19,6 +19,7 @@ import { ProductCard } from './components/ProductCard';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { SafeImage } from './components/SafeImage';
 import { Tilt3DCard } from './components/Tilt3DCard';
+import heroSneakerImg from './assets/images/hero_sneaker_editorial_1797797472840.jpg';
 import { playNewOrderChime } from './lib/sound';
 import { supabaseBrowserClient } from './lib/supabaseClient';
 import {
@@ -41,7 +42,7 @@ import {
 
 const CART_STORAGE_KEY = 'terliches_online_store_cart_v1';
 const ADMIN_TOKEN_STORAGE_KEY = 'terliches_admin_session_v1';
-const HERO_IMAGE = '/src/assets/images/hero_sneaker_editorial_1797797472840.jpg';
+const HERO_IMAGE = heroSneakerImg;
 
 const DEFAULT_SETTINGS: StoreSettings = {
   storeName: DEFAULT_STORE_NAME,
@@ -366,10 +367,32 @@ export default function App() {
     }
   }, [publicProducts, loading, reconcileCartWithProducts]);
 
-  // Real-time WebSocket connection with auto-reconnect (RF-17, RF-18, RF-19)
+  // Real-time WebSocket connection with serverless polling fallback
   useEffect(() => {
     let disposed = false;
     let reconnectTimer: number | null = null;
+    let pollTimer: number | null = null;
+    let wsOpened = false;
+    let failedAttempts = 0;
+
+    const startFallbackPolling = () => {
+      if (pollTimer !== null || disposed) return;
+      pollTimer = window.setInterval(() => {
+        if (disposed || document.hidden) return;
+        Promise.all([
+          fetch('/api/products').then((r) => (r.ok ? r.json() : null)),
+          fetch('/api/categories').then((r) => (r.ok ? r.json() : null)),
+          fetch('/api/settings').then((r) => (r.ok ? r.json() : null)),
+        ])
+          .then(([prodData, catData, settData]) => {
+            if (disposed) return;
+            if (prodData?.products) setPublicProducts(prodData.products as Product[]);
+            if (catData?.categories) setCategories(catData.categories as Category[]);
+            if (settData?.settings) setSettings(settData.settings as StoreSettings);
+          })
+          .catch(() => undefined);
+      }, 30000);
+    };
 
     const connect = () => {
       if (disposed) return;
@@ -378,6 +401,12 @@ export default function App() {
       wsRef.current = socket;
 
       socket.onopen = () => {
+        wsOpened = true;
+        failedAttempts = 0;
+        if (pollTimer !== null) {
+          window.clearInterval(pollTimer);
+          pollTimer = null;
+        }
         if (adminTokenRef.current) {
           socket.send(JSON.stringify({ type: 'auth', token: adminTokenRef.current }));
         }
@@ -471,9 +500,14 @@ export default function App() {
       };
 
       socket.onclose = () => {
-        if (!disposed) {
-          reconnectTimer = window.setTimeout(connect, 2500);
+        if (disposed) return;
+        failedAttempts += 1;
+        // On serverless platforms (e.g. Vercel) WS never opens: stop spamming and switch to 30s polling
+        if (!wsOpened && failedAttempts >= 2) {
+          startFallbackPolling();
+          return;
         }
+        reconnectTimer = window.setTimeout(connect, 2500);
       };
     };
 
@@ -482,6 +516,7 @@ export default function App() {
     return () => {
       disposed = true;
       if (reconnectTimer) window.clearTimeout(reconnectTimer);
+      if (pollTimer !== null) window.clearInterval(pollTimer);
       wsRef.current?.close();
     };
   }, [reconcileCartWithProducts, showToast]);
@@ -608,16 +643,21 @@ export default function App() {
   };
 
   // Cart handlers (RF-04, RF-05)
-  const handleAddToCart = (product: Product, size: string, qty = 1) => {
+  const handleAddToCart = (product: Product, size: string, qty = 1, color?: string) => {
     const sizeObj = product.sizes.find((s) => s.size === size);
     if (!sizeObj || !sizeObj.active || sizeObj.stock <= 0) {
       showToast(`La talla ${size} ya no está disponible.`);
       return;
     }
+    const cleanColor = color?.trim() || undefined;
+    const colorSuffix = cleanColor ? ` · ${cleanColor}` : '';
 
     setCart((prev) => {
       const existing = prev.find(
-        (item) => item.productId === product.id && item.size === size
+        (item) =>
+          item.productId === product.id &&
+          item.size === size &&
+          (item.color || '') === (cleanColor || '')
       );
       if (existing) {
         const nextQty = Math.min(sizeObj.stock, existing.quantity + qty);
@@ -625,16 +665,18 @@ export default function App() {
           showToast(`Solo hay ${sizeObj.stock} disponibles en talla ${size}.`);
           return prev;
         }
-        showToast(`Actualizado en bolsa: ${product.name} (T${size})`);
+        showToast(`Actualizado en bolsa: ${product.name} (T${size}${colorSuffix})`);
         return prev.map((item) =>
-          item.productId === product.id && item.size === size
+          item.productId === product.id &&
+          item.size === size &&
+          (item.color || '') === (cleanColor || '')
             ? { ...item, quantity: nextQty, unitPrice: product.price }
             : item
         );
       }
 
       const clamped = Math.min(sizeObj.stock, Math.max(1, qty));
-      showToast(`Agregado a la bolsa: ${product.name} (T${size})`);
+      showToast(`Agregado a la bolsa: ${product.name} (T${size}${colorSuffix})`);
       return [
         ...prev,
         {
@@ -642,6 +684,7 @@ export default function App() {
           name: product.name,
           brand: product.brand,
           size,
+          ...(cleanColor ? { color: cleanColor } : {}),
           quantity: clamped,
           unitPrice: product.price,
           image: getPrimaryImage(product),
@@ -650,7 +693,7 @@ export default function App() {
     });
   };
 
-  const handleUpdateCartQty = (productId: string, size: string, delta: number) => {
+  const handleUpdateCartQty = (productId: string, size: string, delta: number, color?: string) => {
     const product = publicProducts.find((p) => p.id === productId);
     const maxStock =
       product?.sizes.find((s) => s.size === size && s.active)?.stock ?? 0;
@@ -658,7 +701,13 @@ export default function App() {
     setCart((prev) =>
       prev
         .map((item) => {
-          if (item.productId !== productId || item.size !== size) return item;
+          if (
+            item.productId !== productId ||
+            item.size !== size ||
+            (item.color || '') !== (color || '')
+          ) {
+            return item;
+          }
           const nextQty = item.quantity + delta;
           if (nextQty <= 0) return null;
           if (delta > 0 && maxStock <= 0) {
@@ -675,9 +724,16 @@ export default function App() {
     );
   };
 
-  const handleRemoveCartItem = (productId: string, size: string) => {
+  const handleRemoveCartItem = (productId: string, size: string, color?: string) => {
     setCart((prev) =>
-      prev.filter((item) => !(item.productId === productId && item.size === size))
+      prev.filter(
+        (item) =>
+          !(
+            item.productId === productId &&
+            item.size === size &&
+            (item.color || '') === (color || '')
+          )
+      )
     );
   };
 
@@ -1174,7 +1230,7 @@ export default function App() {
                         product={product}
                         index={idx}
                         onOpenDetail={(p) => setDetailProductId(p.id)}
-                        onAddToCart={(p, sz) => handleAddToCart(p, sz, 1)}
+                        onAddToCart={(p, sz, clr) => handleAddToCart(p, sz, 1, clr)}
                       />
                     ))}
                   </div>

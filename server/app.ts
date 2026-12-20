@@ -186,6 +186,7 @@ const productUpdateSchema = productCreateSchema.partial();
 const cartCheckItemSchema = z.object({
   productId: z.string().trim().min(1),
   size: z.string().trim().min(1).max(10),
+  color: z.string().trim().max(32).optional(),
   quantity: z.number().int().min(1).max(99),
   unitPrice: z.number().finite().min(0),
 });

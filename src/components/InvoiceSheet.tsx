@@ -208,7 +208,10 @@ export function InvoiceSheet({ data }: { data: InvoiceSheetData }) {
               <tr key={`${item.productId}-${item.size}-${idx}`}>
                 <td className="py-3 pr-3">
                   <p className="font-semibold text-[#141414]">{item.name}</p>
-                  <p className="text-[11px] text-[#61615C]">{item.brand}</p>
+                  <p className="text-[11px] text-[#61615C]">
+                    {item.brand}
+                    {item.color ? ` · ${item.color}` : ''}
+                  </p>
                 </td>
                 <td className="py-3 px-3 text-center font-mono tabular-nums">{item.size}</td>
                 <td className="py-3 px-3 text-center font-mono tabular-nums">{item.quantity}</td>

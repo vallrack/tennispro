@@ -104,7 +104,7 @@ export function ThermalReceipt({ receipt, data, widthOverride }: ThermalReceiptP
           <div key={`${item.productId}-${item.size}-${idx}`} className="flex justify-between gap-2">
             <span className="break-words min-w-0">
               {item.quantity}× {item.name}
-              {item.size ? ` (T${item.size})` : ''}
+              {item.size ? ` (T${item.size}${item.color ? ` ${item.color}` : ''})` : ''}
             </span>
             <span className="font-bold shrink-0 tabular-nums">
               {formatCOP(item.unitPrice * item.quantity)}

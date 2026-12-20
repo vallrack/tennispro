@@ -12,7 +12,7 @@ import { SafeImage } from './SafeImage';
 interface ProductDetailModalProps {
   product: Product | null;
   onClose: () => void;
-  onAddToCart: (product: Product, size: string, quantity: number) => void;
+  onAddToCart: (product: Product, size: string, quantity: number, color?: string) => void;
 }
 
 export function ProductDetailModal({
@@ -28,6 +28,7 @@ export function ProductDetailModal({
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [selectedSize, setSelectedSize] = useState('');
+  const [selectedColor, setSelectedColor] = useState('');
   const [quantity, setQuantity] = useState(1);
   const backdropMouseDownRef = useRef(false);
 
@@ -40,6 +41,7 @@ export function ProductDetailModal({
     setActiveImageIdx(primaryIndex);
     const firstAvailable = product.sizes.find((s) => s.active && s.stock > 0);
     setSelectedSize(firstAvailable?.size || '');
+    setSelectedColor(product.colors?.[0] || '');
     setQuantity(1);
   }, [product?.id]);
 
@@ -177,20 +179,34 @@ export function ProductDetailModal({
           </div>
 
           {product.colors && product.colors.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-1.5">
-              {product.colors.map((color) => (
-                <span
-                  key={color}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#181612] border border-[#2A241A] text-[11px] font-medium text-[#EAE1D2]"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
-                    style={{ background: getColorSwatch(color) }}
-                  />
-                  <span>{color}</span>
-                </span>
-              ))}
+            <div className="mt-4 space-y-1.5">
+              <p className="text-[11px] font-medium text-[#B0A695]">
+                Color: <span className="text-[#E5B865]">{selectedColor || product.colors[0]}</span>
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {product.colors.map((color) => {
+                  const isColorSelected = (selectedColor || product.colors?.[0]) === color;
+                  return (
+                    <button
+                      key={color}
+                      type="button"
+                      onClick={() => setSelectedColor(color)}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium transition-colors cursor-pointer ${
+                        isColorSelected
+                          ? 'bg-[#D4A24C]/20 border-[#D4A24C] text-[#F0CA7D]'
+                          : 'bg-[#181612] border-[#2A241A] text-[#EAE1D2] hover:border-[#D4A24C]/60'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
+                        style={{ background: getColorSwatch(color) }}
+                      />
+                      <span>{color}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -273,7 +289,8 @@ export function ProductDetailModal({
               disabled={!selectedSizeObj}
               onClick={() => {
                 if (selectedSizeObj) {
-                  onAddToCart(product, selectedSizeObj.size, quantity);
+                  const chosenColor = selectedColor || product.colors?.[0] || undefined;
+                  onAddToCart(product, selectedSizeObj.size, quantity, chosenColor);
                   onClose();
                 }
               }}

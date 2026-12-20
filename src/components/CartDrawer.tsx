@@ -35,8 +35,8 @@ interface CartDrawerProps {
   notices: string[];
   onDismissNotices: () => void;
   onClose: () => void;
-  onUpdateQty: (productId: string, size: string, delta: number) => void;
-  onRemoveItem: (productId: string, size: string) => void;
+  onUpdateQty: (productId: string, size: string, delta: number, color?: string) => void;
+  onRemoveItem: (productId: string, size: string, color?: string) => void;
   onClearCart: () => void;
   onApplyValidationIssues: (issues: CartValidationIssue[]) => void;
 }
@@ -149,6 +149,7 @@ export function CartDrawer({
           items: items.map((item) => ({
             productId: item.productId,
             size: item.size,
+            ...(item.color ? { color: item.color } : {}),
             quantity: item.quantity,
             unitPrice: item.unitPrice,
           })),
@@ -309,7 +310,7 @@ export function CartDrawer({
                     const maxStock = getAvailableStock(item.productId, item.size);
                     return (
                       <div
-                        key={`${item.productId}-${item.size}`}
+                        key={`${item.productId}-${item.size}-${item.color || ''}`}
                         className="py-4 flex gap-4 first:pt-0"
                       >
                         <div className="w-20 h-20 rounded-md overflow-hidden bg-[#181612] border border-[#2A241A] shrink-0">
@@ -325,6 +326,7 @@ export function CartDrawer({
                             <div className="min-w-0">
                               <p className="text-xs text-[#B0A695]">
                                 {item.brand} · Talla {item.size}
+                                {item.color ? ` · ${item.color}` : ''}
                               </p>
                               <h3 className="text-sm font-semibold text-[#F5EFE4] truncate">
                                 {item.name}
@@ -332,7 +334,7 @@ export function CartDrawer({
                             </div>
                             <button
                               type="button"
-                              onClick={() => onRemoveItem(item.productId, item.size)}
+                              onClick={() => onRemoveItem(item.productId, item.size, item.color)}
                               aria-label={`Eliminar ${item.name}`}
                               className="text-[#8A7F6E] hover:text-[#E07A70] p-1 cursor-pointer"
                             >
@@ -344,7 +346,7 @@ export function CartDrawer({
                             <div className="inline-flex items-center border border-[#332B1E] rounded bg-[#181612] h-8">
                               <button
                                 type="button"
-                                onClick={() => onUpdateQty(item.productId, item.size, -1)}
+                                onClick={() => onUpdateQty(item.productId, item.size, -1, item.color)}
                                 aria-label="Disminuir cantidad"
                                 className="w-7 h-full flex items-center justify-center text-[#F5EFE4] cursor-pointer"
                               >
@@ -356,7 +358,7 @@ export function CartDrawer({
                               <button
                                 type="button"
                                 disabled={item.quantity >= maxStock}
-                                onClick={() => onUpdateQty(item.productId, item.size, 1)}
+                                onClick={() => onUpdateQty(item.productId, item.size, 1, item.color)}
                                 aria-label="Aumentar cantidad"
                                 className="w-7 h-full flex items-center justify-center text-[#F5EFE4] disabled:text-[#5F574A] cursor-pointer disabled:cursor-not-allowed"
                               >
@@ -564,7 +566,7 @@ export function CartDrawer({
                     className="flex justify-between gap-3"
                   >
                     <span className="text-[#D6CBB8]">
-                      {item.name} (T{item.size}) ×{item.quantity}
+                      {item.name} (T{item.size}{item.color ? ` · ${item.color}` : ''}) ×{item.quantity}
                     </span>
                     <span className="font-medium tabular-nums shrink-0 text-[#F5EFE4]">
                       {formatCOP(item.unitPrice * item.quantity)}

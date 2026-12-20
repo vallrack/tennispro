@@ -13,7 +13,7 @@ interface ProductCardProps {
   product: Product;
   index?: number;
   onOpenDetail: (product: Product) => void;
-  onAddToCart: (product: Product, size: string) => void;
+  onAddToCart: (product: Product, size: string, color?: string) => void;
 }
 
 export function ProductCard({ product, index = 0, onOpenDetail, onAddToCart }: ProductCardProps) {
@@ -24,6 +24,14 @@ export function ProductCard({ product, index = 0, onOpenDetail, onAddToCart }: P
   );
 
   const [selectedSize, setSelectedSize] = useState<string>(() => availableSizes[0]?.size || '');
+  const [selectedColor, setSelectedColor] = useState<string>(() => product.colors?.[0] || '');
+
+  const effectiveSelectedColor = useMemo(() => {
+    const list = product.colors || [];
+    if (list.length === 0) return '';
+    if (selectedColor && list.includes(selectedColor)) return selectedColor;
+    return list[0] || '';
+  }, [product.colors, selectedColor]);
 
   const effectiveSelectedSize = useMemo(() => {
     const stillValid = product.sizes.find(
@@ -110,19 +118,28 @@ export function ProductCard({ product, index = 0, onOpenDetail, onAddToCart }: P
 
             {product.colors && product.colors.length > 0 && (
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                {product.colors.slice(0, 4).map((color) => (
-                  <span
-                    key={color}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#181612] border border-[#2A241A] text-[10px] text-[#C8BFA9]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
-                      style={{ background: getColorSwatch(color) }}
-                    />
-                    <span>{color}</span>
-                  </span>
-                ))}
+                {product.colors.slice(0, 4).map((color) => {
+                  const isColorSelected = effectiveSelectedColor === color;
+                  return (
+                    <button
+                      key={color}
+                      type="button"
+                      onClick={() => setSelectedColor(color)}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] transition-colors cursor-pointer ${
+                        isColorSelected
+                          ? 'bg-[#D4A24C]/20 border-[#D4A24C] text-[#F0CA7D] font-semibold'
+                          : 'bg-[#181612] border-[#2A241A] text-[#C8BFA9] hover:border-[#D4A24C]/60'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
+                        style={{ background: getColorSwatch(color) }}
+                      />
+                      <span>{color}</span>
+                    </button>
+                  );
+                })}
                 {product.colors.length > 4 && (
                   <span className="text-[10px] text-[#8A7F6E]">
                     +{product.colors.length - 4}
@@ -167,7 +184,9 @@ export function ProductCard({ product, index = 0, onOpenDetail, onAddToCart }: P
                 type="button"
                 disabled={isSoldOut || !effectiveSelectedSize}
                 onClick={() => {
-                  if (effectiveSelectedSize) onAddToCart(product, effectiveSelectedSize);
+                  if (effectiveSelectedSize) {
+                    onAddToCart(product, effectiveSelectedSize, effectiveSelectedColor || undefined);
+                  }
                 }}
                 className={`flex-1 h-10 px-4 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                   isSoldOut || !effectiveSelectedSize

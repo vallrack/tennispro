@@ -1131,6 +1131,7 @@ export async function updateSettings(patch: Partial<StoreSettings>): Promise<Sto
 export interface CartCheckInput {
   productId: string;
   size: string;
+  color?: string;
   quantity: number;
   unitPrice: number;
 }
@@ -1145,13 +1146,14 @@ export async function validateCartItems(items: CartCheckInput[]): Promise<{
   const normalizedItems: OrderItem[] = [];
   let subtotal = 0;
 
-  // Merge duplicate (productId, size) entries before validating stock
+  // Merge duplicate (productId, size, color) entries before validating stock
   const groupedItems = new Map<
     string,
-    { productId: string; size: string; quantity: number; unitPrices: Set<number> }
+    { productId: string; size: string; color?: string; quantity: number; unitPrices: Set<number> }
   >();
   for (const item of items) {
-    const key = `${item.productId}::${item.size}`;
+    const cleanColor = item.color?.trim() || undefined;
+    const key = `${item.productId}::${item.size}::${(cleanColor || '').toLowerCase()}`;
     const qty = Math.max(1, Math.floor(item.quantity));
     const existing = groupedItems.get(key);
     if (existing) {
@@ -1161,6 +1163,7 @@ export async function validateCartItems(items: CartCheckInput[]): Promise<{
       groupedItems.set(key, {
         productId: item.productId,
         size: item.size,
+        color: cleanColor,
         quantity: qty,
         unitPrices: new Set([Math.round(item.unitPrice)]),
       });
@@ -1228,6 +1231,7 @@ export async function validateCartItems(items: CartCheckInput[]): Promise<{
       name: product.name,
       brand: product.brand,
       size: item.size,
+      ...(item.color ? { color: item.color } : {}),
       quantity: clampedQty,
       unitPrice: product.price,
       unitCost: product.costPrice || 0,
