@@ -575,9 +575,9 @@ export function AdminDashboard({
   );
 
   return (
-    <div className="min-h-screen flex bg-[#090908] text-[#F5EFE4]">
+    <div className="min-h-dvh flex bg-[#090908] text-[#F5EFE4]">
       {/* Desktop Sidebar */}
-      <aside className="no-print hidden lg:block w-60 shrink-0 sticky top-0 h-screen">
+      <aside className="no-print hidden lg:block w-60 shrink-0 sticky top-0 h-dvh">
         {sidebarContent}
       </aside>
 
@@ -780,7 +780,7 @@ export function AdminDashboard({
                     Gestiona productos, precios de costo, stock mínimo por talla y categorías dinámicas
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <div className="flex items-center gap-1 p-1 bg-[#12110F] border border-[#2A241A] rounded-lg text-xs">
                     <button
                       type="button"

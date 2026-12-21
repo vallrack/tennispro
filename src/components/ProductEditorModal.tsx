@@ -338,7 +338,7 @@ export function ProductEditorModal({
       aria-label={isEditing ? 'Editar tenis' : 'Nuevo par de tenis'}
     >
       <div
-        className="animate-modal-settle w-full h-full sm:h-auto sm:max-h-[92vh] sm:max-w-3xl bg-[#12110F] border border-[#2A241A] sm:rounded-xl text-[#F5EFE4] flex flex-col shadow-2xl overflow-hidden"
+        className="animate-modal-settle w-full h-dvh sm:h-auto sm:max-h-[92dvh] sm:max-w-3xl bg-[#12110F] border border-[#2A241A] sm:rounded-xl text-[#F5EFE4] flex flex-col shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-6 h-16 border-b border-[#2A241A] flex items-center justify-between shrink-0">

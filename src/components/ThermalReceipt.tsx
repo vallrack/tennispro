@@ -61,7 +61,7 @@ export function ThermalReceipt({ receipt, data, widthOverride }: ThermalReceiptP
 
   return (
     <div
-      className={`bg-white text-black mx-auto shadow-lg font-mono leading-tight ${
+      className={`bg-white text-black mx-auto shadow-lg font-mono leading-tight max-w-full ${
         is80 ? 'w-[300px] p-5 text-[11px] thermal-print-80' : 'w-[228px] p-3.5 text-[10px] thermal-print-58'
       }`}
     >

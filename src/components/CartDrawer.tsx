@@ -213,7 +213,7 @@ export function CartDrawer({
       aria-label="Bolsa de compras"
     >
       <div
-        className="animate-panel-right w-full max-w-md h-full bg-[#12110F] border-l border-[#2A241A] flex flex-col shadow-2xl"
+        className="animate-panel-right w-full max-w-md h-dvh bg-[#12110F] border-l border-[#2A241A] flex flex-col shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

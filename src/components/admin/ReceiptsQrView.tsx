@@ -324,7 +324,7 @@ export function ReceiptsQrView({
             </div>
           </div>
 
-          <div className="bg-[#090908] rounded-xl py-6 px-3 border border-[#2A241A] print-only-sheet">
+          <div className="bg-[#090908] rounded-xl py-6 px-3 border border-[#2A241A] overflow-x-auto print-only-sheet">
             <ThermalReceipt
               receipt={draft}
               data={{

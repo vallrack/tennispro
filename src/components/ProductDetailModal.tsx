@@ -95,7 +95,7 @@ export function ProductDetailModal({
       aria-label={product.name}
     >
       <div
-        className="animate-modal-settle relative w-full h-full sm:h-auto sm:max-h-[92vh] sm:max-w-4xl bg-[#12110F] border border-[#2A241A] sm:rounded-xl overflow-y-auto shadow-2xl grid grid-cols-1 md:grid-cols-12"
+        className="animate-modal-settle relative w-full h-dvh sm:h-auto sm:max-h-[92dvh] sm:max-w-4xl bg-[#12110F] border border-[#2A241A] sm:rounded-xl overflow-y-auto shadow-2xl grid grid-cols-1 md:grid-cols-12"
         onClick={(e) => e.stopPropagation()}
       >
         <button

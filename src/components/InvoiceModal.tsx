@@ -118,11 +118,11 @@ export function InvoiceModal({
       aria-label={`Factura ${order.invoiceNumber || order.orderNumber}`}
     >
       <div
-        className="animate-modal-settle print-only-sheet w-full h-full sm:h-auto sm:max-h-[92vh] sm:max-w-3xl bg-[#12110F] border border-[#2A241A] sm:rounded-xl flex flex-col shadow-2xl overflow-hidden"
+        className="animate-modal-settle print-only-sheet w-full h-dvh sm:h-auto sm:max-h-[92dvh] sm:max-w-3xl bg-[#12110F] border border-[#2A241A] sm:rounded-xl flex flex-col shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
-        <div className="no-print px-6 h-14 border-b border-[#2A241A] flex items-center justify-between gap-3 shrink-0 bg-[#0D0C0A]">
+        <div className="no-print px-4 sm:px-6 min-h-14 py-2 sm:py-0 border-b border-[#2A241A] flex flex-wrap items-center justify-between gap-2 sm:gap-3 shrink-0 bg-[#0D0C0A]">
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-[#F5EFE4] truncate">
               Factura {order.invoiceNumber || order.orderNumber}
@@ -173,8 +173,8 @@ export function InvoiceModal({
 
         {/* Printable Content */}
         <div
-          className={`flex-1 overflow-y-auto print-only-sheet ${
-            mode === 'thermal' ? 'bg-[#12110F] py-8 px-4' : 'bg-white'
+          className={`flex-1 overflow-y-auto overflow-x-auto print-only-sheet ${
+            mode === 'thermal' ? 'bg-[#12110F] py-6 sm:py-8 px-3 sm:px-4' : 'bg-white'
           }`}
         >
           {mode === 'thermal' ? (

@@ -812,7 +812,7 @@ export default function App() {
   const isFullscreenAdmin = view === 'admin' && Boolean(adminToken && adminUser && !restoringAdmin);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#090908] text-[#F5EFE4]">
+    <div className="min-h-dvh flex flex-col bg-[#090908] text-[#F5EFE4]">
       {!isFullscreenAdmin && (
         <Header
           view={view}
@@ -961,12 +961,12 @@ export default function App() {
                       lift={10}
                       className="relative rounded-2xl p-[1px] bg-gradient-to-br from-[#F0CA7D]/55 via-[#2A241A] to-[#9C7129]/45 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.85)]"
                     >
-                      <div className="relative w-full min-h-[320px] lg:min-h-[460px] rounded-[15px] overflow-hidden bg-[#12110F]">
+                      <div className="relative w-full min-h-[260px] sm:min-h-[340px] lg:min-h-[460px] rounded-[15px] overflow-hidden bg-[#12110F]">
                         <SafeImage
                           src={HERO_IMAGE}
                           alt={`Colección principal ${settings.storeName}`}
                           className="w-full h-full object-cover scale-[1.02]"
-                          containerClassName="w-full h-full min-h-[320px] lg:min-h-[460px]"
+                          containerClassName="w-full h-full min-h-[260px] sm:min-h-[340px] lg:min-h-[460px]"
                         />
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090908]/80 via-[#090908]/10 to-transparent" />
 
@@ -982,11 +982,11 @@ export default function App() {
                       </div>
 
                       {/* Floating Obsidian Glass Status Strip (true 3D depth) */}
-                      <div className="tilt-3d-depth obsidian-glass absolute left-4 right-4 sm:right-auto sm:left-5 bottom-5 px-4 py-3 rounded-xl flex items-center gap-3.5 max-w-sm">
+                      <div className="tilt-3d-depth obsidian-glass absolute left-3 right-3 sm:right-auto sm:left-5 bottom-3 sm:bottom-5 p-2.5 sm:px-4 sm:py-3 rounded-xl flex items-center gap-3 max-w-sm">
                         <img
                           src={BRAND_LOGO_URL}
                           alt={settings.storeName}
-                          className="w-10 h-10 rounded-lg object-cover border border-[#D4A24C]/55 shrink-0"
+                          className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg object-cover border border-[#D4A24C]/55 shrink-0"
                         />
                         <div className="min-w-0">
                           <p
@@ -1092,13 +1092,13 @@ export default function App() {
                     <div
                       className={`${
                         showFiltersMobile ? 'grid' : 'hidden'
-                      } md:flex grid-cols-2 items-center gap-2.5`}
+                      } md:flex grid-cols-1 sm:grid-cols-2 items-center gap-2.5`}
                     >
                       <select
                         aria-label="Filtrar por marca"
                         value={selectedBrand}
                         onChange={(e) => setSelectedBrand(e.target.value)}
-                        className="h-10 px-3 text-xs font-medium text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] cursor-pointer"
+                        className="w-full md:w-auto min-w-0 h-10 px-3 text-xs font-medium text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] cursor-pointer"
                       >
                         {availableBrands.map((brand) => (
                           <option key={brand} value={brand} className="bg-[#12110F]">
@@ -1112,7 +1112,7 @@ export default function App() {
                           aria-label="Filtrar por color"
                           value={selectedColorFilter}
                           onChange={(e) => setSelectedColorFilter(e.target.value)}
-                          className="h-10 px-3 text-xs font-medium text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] cursor-pointer"
+                          className="w-full md:w-auto min-w-0 h-10 px-3 text-xs font-medium text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] cursor-pointer"
                         >
                           {availableColors.map((color) => (
                             <option key={color} value={color} className="bg-[#12110F]">
@@ -1126,7 +1126,7 @@ export default function App() {
                         aria-label="Filtrar por talla disponible"
                         value={selectedSizeFilter}
                         onChange={(e) => setSelectedSizeFilter(e.target.value)}
-                        className="h-10 px-3 text-xs font-medium text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] cursor-pointer tabular-nums"
+                        className="w-full md:w-auto min-w-0 h-10 px-3 text-xs font-medium text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] cursor-pointer tabular-nums"
                       >
                         <option value="Todas" className="bg-[#12110F]">Talla: Todas</option>
                         {STANDARD_SIZES.map((sz) => (
@@ -1140,7 +1140,7 @@ export default function App() {
                         aria-label="Filtrar por rango de precio"
                         value={priceRangeId}
                         onChange={(e) => setPriceRangeId(e.target.value)}
-                        className="h-10 px-3 text-xs font-medium text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] cursor-pointer"
+                        className="w-full md:w-auto min-w-0 h-10 px-3 text-xs font-medium text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] cursor-pointer"
                       >
                         {PRICE_RANGES.map((r) => (
                           <option key={r.id} value={r.id} className="bg-[#12110F]">
@@ -1155,7 +1155,7 @@ export default function App() {
                         onChange={(e) =>
                           setSortBy(e.target.value as 'recent' | 'price-asc' | 'price-desc')
                         }
-                        className="h-10 px-3 text-xs font-medium text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] cursor-pointer"
+                        className="w-full md:w-auto min-w-0 h-10 px-3 text-xs font-medium text-[#F5EFE4] bg-[#12110F] border border-[#332B1E] rounded-md focus:outline-none focus:border-[#D4A24C] cursor-pointer"
                       >
                         <option value="recent" className="bg-[#12110F]">Más recientes</option>
                         <option value="price-asc" className="bg-[#12110F]">Menor precio</option>
