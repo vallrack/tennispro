@@ -961,12 +961,12 @@ export default function App() {
                       lift={10}
                       className="relative rounded-2xl p-[1px] bg-gradient-to-br from-[#F0CA7D]/55 via-[#2A241A] to-[#9C7129]/45 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.85)]"
                     >
-                      <div className="relative w-full min-h-[260px] sm:min-h-[340px] lg:min-h-[460px] rounded-[15px] overflow-hidden bg-[#12110F]">
+                      <div className="relative w-full h-[260px] sm:h-[360px] lg:h-[460px] rounded-[15px] overflow-hidden bg-[#12110F]">
                         <SafeImage
                           src={settings.heroImageUrl?.trim() ? settings.heroImageUrl.trim() : HERO_IMAGE}
                           alt={`Colección principal ${settings.storeName}`}
-                          className="w-full h-full object-cover scale-[1.02]"
-                          containerClassName="w-full h-full min-h-[260px] sm:min-h-[340px] lg:min-h-[460px]"
+                          className="absolute inset-0 w-full h-full object-cover object-center scale-[1.02]"
+                          containerClassName="absolute inset-0 w-full h-full"
                         />
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090908]/80 via-[#090908]/10 to-transparent" />
 

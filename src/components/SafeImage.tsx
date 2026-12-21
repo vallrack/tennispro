@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Footprints } from 'lucide-react';
 import { isSafeImageUrl } from '../types/store';
 
@@ -11,6 +11,11 @@ interface SafeImageProps {
 
 export function SafeImage({ src, alt, className = '', containerClassName = '' }: SafeImageProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   const validSrc = isSafeImageUrl(src) && !failed;
 
   if (!validSrc) {
