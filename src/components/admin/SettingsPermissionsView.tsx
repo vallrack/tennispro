@@ -1,14 +1,16 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
   Database,
   Eye,
   EyeOff,
+  Image as ImageIcon,
   Lock,
   RotateCcw,
   ShieldCheck,
   Store,
+  Upload,
   User,
 } from 'lucide-react';
 import {
@@ -96,6 +98,10 @@ export function SettingsPermissionsView({
   const [shippingFee, setShippingFee] = useState(String(settings.shippingFee));
   const [freeShippingThreshold, setFreeShippingThreshold] = useState(String(settings.freeShippingThreshold));
   const [autoSendInvoice, setAutoSendInvoice] = useState(settings.autoSendInvoice);
+  const [heroImageUrl, setHeroImageUrl] = useState(settings.heroImageUrl || '');
+  const [heroBadgeLabel, setHeroBadgeLabel] = useState(settings.heroBadgeLabel || 'Edición Oficial');
+  const [uploadingHero, setUploadingHero] = useState(false);
+  const heroFileRef = useRef<HTMLInputElement | null>(null);
   const [savingStore, setSavingStore] = useState(false);
   const [storeSavedMsg, setStoreSavedMsg] = useState('');
   const [storeErrorMsg, setStoreErrorMsg] = useState('');
@@ -121,6 +127,8 @@ export function SettingsPermissionsView({
     setShippingFee(String(settings.shippingFee));
     setFreeShippingThreshold(String(settings.freeShippingThreshold));
     setAutoSendInvoice(settings.autoSendInvoice);
+    setHeroImageUrl(settings.heroImageUrl || '');
+    setHeroBadgeLabel(settings.heroBadgeLabel || 'Edición Oficial');
   }, [settings]);
   useEffect(() => {
     setProfileName(user.name || '');
@@ -198,6 +206,47 @@ export function SettingsPermissionsView({
     }
   };
 
+  const handleUploadHeroImage = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setStoreErrorMsg('Solo se permiten imágenes JPG, PNG o WEBP.');
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      setStoreErrorMsg('La imagen del Hero debe pesar máximo 4 MB.');
+      return;
+    }
+    setUploadingHero(true);
+    setStoreErrorMsg('');
+    setStoreSavedMsg('');
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('No se pudo leer el archivo.'));
+        reader.readAsDataURL(file);
+      });
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ dataUrl }),
+      });
+      if (res.status === 401) { onSessionExpired(); return; }
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        setStoreErrorMsg(data.error || 'No se pudo subir la imagen.');
+        return;
+      }
+      setHeroImageUrl(data.url as string);
+    } catch {
+      setStoreErrorMsg('Error subiendo la imagen destacada.');
+    } finally {
+      setUploadingHero(false);
+      if (heroFileRef.current) heroFileRef.current.value = '';
+    }
+  };
+
   const handleSaveStore = async (e: FormEvent) => {
     e.preventDefault();
     setStoreSavedMsg('');
@@ -218,6 +267,8 @@ export function SettingsPermissionsView({
           shippingFee: Math.max(0, Number(shippingFee) || 0),
           freeShippingThreshold: Math.max(0, Number(freeShippingThreshold) || 0),
           autoSendInvoice,
+          heroImageUrl: heroImageUrl.trim(),
+          heroBadgeLabel: heroBadgeLabel.trim() || 'Edición Oficial',
         }),
       });
       if (res.status === 401) { onSessionExpired(); return; }
@@ -578,6 +629,74 @@ export function SettingsPermissionsView({
                 Abrir envío automático de factura por WhatsApp al completar / entregar un pedido.
               </span>
             </label>
+
+            {/* Hero Showcase ("Edición Oficial") customization */}
+            <div className="pt-4 border-t border-[#2A241A] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#EAE1D2]">
+                  <ImageIcon className="w-4 h-4 text-[#E5B865]" />
+                  <span>Imagen destacada de portada (Hero)</span>
+                </span>
+                {heroImageUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setHeroImageUrl('')}
+                    className="text-[11px] text-[#E5B865] hover:underline cursor-pointer"
+                  >
+                    Restaurar predeterminada
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-xl bg-[#0D0C0A] border border-[#2A241A]">
+                <div className="w-full sm:w-28 h-24 sm:h-20 rounded-lg overflow-hidden bg-[#181612] border border-[#2A241A] flex items-center justify-center shrink-0">
+                  {heroImageUrl ? (
+                    <img src={heroImageUrl} alt="Vista previa Hero" className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-[11px] text-[#8A7F6E] text-center px-2">Imagen por defecto</span>
+                  )}
+                </div>
+                <div className="flex-1 space-y-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={uploadingHero}
+                      onClick={() => heroFileRef.current?.click()}
+                      className="h-8 px-3 rounded-lg bg-[#D4A24C] hover:bg-[#E5B865] text-[#090908] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{uploadingHero ? 'Subiendo...' : 'Subir imagen'}</span>
+                    </button>
+                    <input
+                      ref={heroFileRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => void handleUploadHeroImage(e)}
+                      className="hidden"
+                    />
+                  </div>
+                  <input
+                    type="url"
+                    value={heroImageUrl}
+                    onChange={(e) => setHeroImageUrl(e.target.value)}
+                    placeholder="O pega URL pública de imagen (https://...)"
+                    className="w-full h-9 px-3 text-xs bg-[#12110F] border border-[#3A3122] rounded-lg text-[#F5EFE4] placeholder:text-[#6E6556]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs text-[#C8BFA9] mb-1">Etiqueta superior de portada</label>
+                <input
+                  type="text"
+                  maxLength={40}
+                  value={heroBadgeLabel}
+                  onChange={(e) => setHeroBadgeLabel(e.target.value)}
+                  placeholder="Edición Oficial"
+                  className="w-full h-9 px-3 text-xs bg-[#0D0C0A] border border-[#3A3122] rounded-lg text-[#F5EFE4]"
+                />
+              </div>
+            </div>
             {storeErrorMsg && (
               <p className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">{storeErrorMsg}</p>
             )}

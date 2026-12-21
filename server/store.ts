@@ -1044,6 +1044,11 @@ export async function getSettings(): Promise<StoreSettings> {
         autoSendInvoice:
           typeof data.auto_send_invoice === 'boolean' ? data.auto_send_invoice : true,
         currency: data.currency || 'COP',
+        heroImageUrl: typeof data.hero_image_url === 'string' ? data.hero_image_url : '',
+        heroBadgeLabel:
+          typeof data.hero_badge_label === 'string' && data.hero_badge_label.trim()
+            ? data.hero_badge_label.trim()
+            : 'Edición Oficial',
         receipt: normalizeReceipt(data.receipt_settings, storeName),
         permissions: normalizePermissions(data.role_permissions),
       };
@@ -1051,6 +1056,8 @@ export async function getSettings(): Promise<StoreSettings> {
   }
   return {
     ...localDb.settings,
+    heroImageUrl: localDb.settings.heroImageUrl || '',
+    heroBadgeLabel: localDb.settings.heroBadgeLabel || 'Edición Oficial',
     receipt: normalizeReceipt(localDb.settings.receipt, localDb.settings.storeName),
     permissions: normalizePermissions(localDb.settings.permissions),
   };
@@ -1080,6 +1087,14 @@ export async function updateSettings(patch: Partial<StoreSettings>): Promise<Sto
     autoSendInvoice:
       patch.autoSendInvoice !== undefined ? Boolean(patch.autoSendInvoice) : current.autoSendInvoice,
     currency: 'COP',
+    heroImageUrl:
+      patch.heroImageUrl !== undefined
+        ? patch.heroImageUrl.trim()
+        : (current.heroImageUrl || ''),
+    heroBadgeLabel:
+      patch.heroBadgeLabel !== undefined
+        ? (patch.heroBadgeLabel.trim() || 'Edición Oficial')
+        : (current.heroBadgeLabel || 'Edición Oficial'),
     receipt: patch.receipt
       ? normalizeReceipt({ ...current.receipt, ...patch.receipt }, nextStoreName)
       : current.receipt,
@@ -1097,6 +1112,8 @@ export async function updateSettings(patch: Partial<StoreSettings>): Promise<Sto
       free_shipping_threshold: next.freeShippingThreshold,
       auto_send_invoice: next.autoSendInvoice,
       currency: next.currency,
+      hero_image_url: next.heroImageUrl || '',
+      hero_badge_label: next.heroBadgeLabel || 'Edición Oficial',
       receipt_settings: next.receipt,
       role_permissions: next.permissions,
     };
@@ -1104,6 +1121,8 @@ export async function updateSettings(patch: Partial<StoreSettings>): Promise<Sto
     if (
       error &&
       (isMissingRelationOrColumn(error.message, 'auto_send_invoice') ||
+        isMissingRelationOrColumn(error.message, 'hero_image_url') ||
+        isMissingRelationOrColumn(error.message, 'hero_badge_label') ||
         isMissingRelationOrColumn(error.message, 'receipt_settings') ||
         isMissingRelationOrColumn(error.message, 'role_permissions'))
     ) {
@@ -1113,9 +1132,22 @@ export async function updateSettings(patch: Partial<StoreSettings>): Promise<Sto
         whatsapp_number: next.whatsappNumber,
         shipping_fee: next.shippingFee,
         free_shipping_threshold: next.freeShippingThreshold,
+        auto_send_invoice: next.autoSendInvoice,
         currency: next.currency,
+        receipt_settings: next.receipt,
+        role_permissions: next.permissions,
       });
-      if (retryErr) throw new Error(`Error guardando configuración: ${retryErr.message}`);
+      if (retryErr) {
+        const { error: minimalErr } = await supabaseAdmin.from('store_settings').upsert({
+          id: 1,
+          store_name: next.storeName,
+          whatsapp_number: next.whatsappNumber,
+          shipping_fee: next.shippingFee,
+          free_shipping_threshold: next.freeShippingThreshold,
+          currency: next.currency,
+        });
+        if (minimalErr) throw new Error(`Error guardando configuración: ${minimalErr.message}`);
+      }
       return next;
     }
     if (error) throw new Error(`Error guardando configuración: ${error.message}`);

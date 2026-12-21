@@ -338,6 +338,8 @@ export interface StoreSettings {
   freeShippingThreshold: number;
   autoSendInvoice: boolean;
   currency: string;
+  heroImageUrl?: string;
+  heroBadgeLabel?: string;
   receipt: ReceiptSettings;
   permissions: RolePermissionsMatrix;
 }

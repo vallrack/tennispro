@@ -963,7 +963,7 @@ export default function App() {
                     >
                       <div className="relative w-full min-h-[260px] sm:min-h-[340px] lg:min-h-[460px] rounded-[15px] overflow-hidden bg-[#12110F]">
                         <SafeImage
-                          src={HERO_IMAGE}
+                          src={settings.heroImageUrl?.trim() ? settings.heroImageUrl.trim() : HERO_IMAGE}
                           alt={`Colección principal ${settings.storeName}`}
                           className="w-full h-full object-cover scale-[1.02]"
                           containerClassName="w-full h-full min-h-[260px] sm:min-h-[340px] lg:min-h-[460px]"
@@ -978,7 +978,7 @@ export default function App() {
 
                       {/* Floating Edition Badge (true 3D depth outside overflow-hidden) */}
                       <div className="tilt-3d-depth obsidian-glass absolute top-5 right-5 px-3 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.16em] text-[#E5B865] pointer-events-none">
-                        Edición Oficial
+                        {settings.heroBadgeLabel?.trim() || 'Edición Oficial'}
                       </div>
 
                       {/* Floating Obsidian Glass Status Strip (true 3D depth) */}

@@ -270,6 +270,16 @@ const settingsSchema = z.object({
   shippingFee: z.number().finite().min(0).max(500000).optional(),
   freeShippingThreshold: z.number().finite().min(0).max(50000000).optional(),
   autoSendInvoice: z.boolean().optional(),
+  heroImageUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .refine(
+      (v) => v === '' || v.startsWith('/') || v.startsWith('https://') || v.startsWith('http://'),
+      'URL de imagen principal inválida.'
+    )
+    .optional(),
+  heroBadgeLabel: z.string().trim().max(40).optional(),
   receipt: receiptSettingsSchema,
   permissions: z
     .object({
@@ -1075,7 +1085,9 @@ export function createApiApp(hooks: RealtimeHooks = {}): Express {
         parsed.data.whatsappNumber !== undefined ||
         parsed.data.shippingFee !== undefined ||
         parsed.data.freeShippingThreshold !== undefined ||
-        parsed.data.autoSendInvoice !== undefined;
+        parsed.data.autoSendInvoice !== undefined ||
+        parsed.data.heroImageUrl !== undefined ||
+        parsed.data.heroBadgeLabel !== undefined;
       if (touchingStoreConfig && req.adminUser.role !== 'admin') {
         res.status(403).json({ error: 'Solo Administradores pueden modificar los ajustes de la tienda.' });
         return;

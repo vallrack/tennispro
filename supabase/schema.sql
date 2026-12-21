@@ -113,12 +113,16 @@ create table if not exists public.store_settings (
   free_shipping_threshold integer not null default 350000,
   auto_send_invoice boolean not null default true,
   currency text not null default 'COP',
+  hero_image_url text not null default '',
+  hero_badge_label text not null default 'Edición Oficial',
   receipt_settings jsonb,
   role_permissions jsonb,
   updated_at timestamptz not null default now()
 );
 
 alter table public.store_settings add column if not exists auto_send_invoice boolean not null default true;
+alter table public.store_settings add column if not exists hero_image_url text not null default '';
+alter table public.store_settings add column if not exists hero_badge_label text not null default 'Edición Oficial';
 alter table public.store_settings add column if not exists receipt_settings jsonb;
 alter table public.store_settings add column if not exists role_permissions jsonb;
 
